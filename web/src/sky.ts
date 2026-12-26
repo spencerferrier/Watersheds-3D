@@ -19,7 +19,7 @@ export function sunAt(day: number, hour: number, out: THREE.Vector3) {
   return out.set(-Math.cos(dec) * Math.sin(H), y, -(Math.cos(la) * Math.sin(dec) - Math.sin(la) * Math.cos(dec) * Math.cos(H))).normalize();
 }
 export class Sky {
-  readonly dome: THREE.Mesh; readonly light = new THREE.DirectionalLight(0xffffff, 1); readonly probe = new THREE.LightProbe(); exposure = 1;
+  readonly dome: THREE.Mesh; readonly light = new THREE.DirectionalLight(0xffffff, 1); readonly probe = new THREE.LightProbe(); exposure = 1; haze = 1 / 5200;
   constructor() {
     const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false, uniforms: G as any,
       vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }',
@@ -31,7 +31,7 @@ export class Sky {
   set(day: number, hour: number) {
     const s = sunAt(day, hour, G.uSun.value), e = Math.asin(s.y) * 180 / Math.PI; let i = 1; while (i < KEYS.length - 1 && KEYS[i][0] < e) i++;
     const a = KEYS[i - 1], b = KEYS[i], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1), mix = (o: THREE.Color, k: 1 | 2 | 3 | 4) => o.copy(a[k]).lerp(b[k], t);
-    mix(G.uZen.value, 1); mix(G.uHor.value, 2); mix(G.uGlow.value, 3); mix(G.uSunCol.value, 4); G.uHaze.value = 1 / lerp(3800, 7800, smooth(-2, 30, e));
+    mix(G.uZen.value, 1); mix(G.uHor.value, 2); mix(G.uGlow.value, 3); mix(G.uSunCol.value, 4); this.haze = 1 / lerp(3800, 7800, smooth(-2, 30, e)); G.uHaze.value = this.haze;
     this.light.color.copy(G.uSunCol.value); this.light.intensity = 1; this.exposure = lerp(1.9, .82, smooth(-6, 16, e)); this.ambient();
     if (s.y < .02) { s.y = .02; s.normalize(); } // after sunset the last light still comes from low in the west
   }
@@ -47,5 +47,6 @@ export class Sky {
 export function season(day: number) {
   G.uLeaf.value = smooth(108, 138, day) * (1 - smooth(293, 316, day)); G.uFresh.value = 1 - smooth(135, 175, day); G.uTurn.value = smooth(268, 295, day);
   G.uGreen.value = smooth(82, 115, day) * (1 - .75 * smooth(290, 330, day)); G.uSnow.value = Math.max(smooth(346, 362, day), 1 - smooth(38, 62, day)) * .82;
+  G.uWheat.value = .16 * smooth(275, 300, day) + (day < 200 ? .16 + .84 * smooth(92, 150, day) : 0) * (1 - smooth(192, 198, day)); G.uGold.value = smooth(158, 180, day);
   G.uCorn.value = smooth(138, 200, day) * (1 - smooth(284, 292, day)); G.uSoy.value = smooth(148, 212, day) * (1 - smooth(272, 280, day)); G.uRipe.value = smooth(248, 270, day);
 }

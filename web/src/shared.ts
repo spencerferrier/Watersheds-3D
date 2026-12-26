@@ -12,10 +12,11 @@ export const G = {
   uSunCol: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
   uHaze: { value: 1 / 5200 }, uCloud: { value: .34 },
   uLeaf: { value: 1 }, uTurn: { value: 0 }, uGreen: { value: 1 }, uSnow: { value: 0 }, uCorn: { value: .2 }, uSoy: { value: .1 }, uRipe: { value: 0 }, uFresh: { value: 1 },
+  uWheat: { value: .9 }, uGold: { value: .3 },             // winter wheat: height, and how ripe it is
   uCut: { value: .05 },                                     // alpha cut: low when edges are multisampled, half when they are not
 };
 export const HEAD = /* glsl */`
-uniform float uEx, uTime, uHaze, uCloud, uLeaf, uTurn, uGreen, uSnow, uCorn, uSoy, uRipe, uFresh, uCut; uniform vec3 uCam, uSun, uSunCol, uZen, uHor, uGlow, uAmb;
+uniform float uEx, uTime, uHaze, uCloud, uLeaf, uTurn, uGreen, uSnow, uCorn, uSoy, uRipe, uFresh, uWheat, uGold, uCut; uniform vec3 uCam, uSun, uSunCol, uZen, uHor, uGlow, uAmb;
 float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 h22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y); }
@@ -48,10 +49,10 @@ export function patch<T extends THREE.Material>(m: T, key: string, own: Record<s
 export const LEAFLIGHT = THREE.ShaderChunk.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
   'float rawNL = dot( geometryNormal, directLight.direction ); float back = pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 4. ); float dotNL = saturate( rawNL * .72 + .28 ) + saturate( -rawNL ) * .22 + back * .55;');
 
-export interface Quality { name: string; ratio: number; msaa: number; shadow: number; grass: number; near: number; mid: number; ssr: number; fine: number; packs: number; frames: number }
+export interface Quality { name: string; ratio: number; msaa: number; shadow: number; grass: number; near: number; mid: number; ssr: number; fine: number; packs: number; frames: number; woods: number }
 export const LEVELS: Quality[] = [
-  { name: 'Low', ratio: .75, msaa: 0, shadow: 1024, grass: .3, near: 16, mid: 70, ssr: 0, fine: 2, packs: 12, frames: 1 },
-  { name: 'Medium', ratio: 1, msaa: 2, shadow: 1024, grass: .55, near: 26, mid: 105, ssr: 12, fine: 2, packs: 18, frames: 1 },
-  { name: 'High', ratio: 1.5, msaa: 4, shadow: 2048, grass: 1, near: 38, mid: 150, ssr: 22, fine: 1, packs: 30, frames: 3 },
-  { name: 'Ultra', ratio: 2, msaa: 4, shadow: 4096, grass: 1.5, near: 55, mid: 210, ssr: 36, fine: 1, packs: 48, frames: 3 },
+  { name: 'Low', ratio: .75, msaa: 0, shadow: 1024, grass: .3, near: 16, mid: 70, ssr: 0, fine: 2, packs: 5, frames: 1, woods: 1300 },
+  { name: 'Medium', ratio: 1, msaa: 2, shadow: 1024, grass: .55, near: 26, mid: 105, ssr: 12, fine: 2, packs: 7, frames: 1, woods: 1700 },
+  { name: 'High', ratio: 1.5, msaa: 4, shadow: 2048, grass: 1, near: 38, mid: 150, ssr: 22, fine: 1, packs: 10, frames: 3, woods: 2400 },
+  { name: 'Ultra', ratio: 2, msaa: 4, shadow: 4096, grass: 1.5, near: 55, mid: 210, ssr: 36, fine: 1, packs: 14, frames: 3, woods: 3200 },
 ];

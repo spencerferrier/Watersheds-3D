@@ -1,13 +1,83 @@
 {
  "name": "Fish Creek",
  "huc10": "0410000304",
- "basin": { "bounds": [664000, 4587000, 698000, 4622000] },
- "stretch": {
-  "note": "River mile 2.4 to the mouth at Edgerton, with surroundings",
-  "bounds": [684600, 4591400, 689400, 4595000],
-  "pointcloud": "OH_Statewide_Phase1_1_2019"
+ "gnis_name": "Fish Creek",
+ "basin": {
+  "bounds": [
+   664000,
+   4587000,
+   698000,
+   4622000
+  ]
  },
- "root": { "note": "Quadtree root: west edge, north edge, size in metres. Level n tiles are size / 2^n wide with 128 cells.", "west": 664520, "north": 4620272, "size": 32768 },
- "detail": { "note": "Area with 1 m terrain. Edges must fall on 1,024 m tile lines.", "bounds": [685000, 4591600, 689096, 4594672] },
- "origin": { "note": "Scene origin. Height 0 in the scene is this elevation.", "east": 687000, "north": 4593200, "height": 248 }
+ "root": {
+  "note": "Quadtree root: west edge, north edge, size in metres. Detail tiles are 512 m squares counted from the north-west corner.",
+  "west": 664520,
+  "north": 4620272,
+  "size": 32768
+ },
+ "corridor": {
+  "note": "Detail tiles are made wherever the creek is within this many metres. The ring outside only feeds the tree and slope filters. \"extra\" adds blocks of tiles: column, row, columns, rows (Edgerton).",
+  "halfwidth": 250,
+  "ring": 200,
+  "extra": [
+   [
+    40,
+    50,
+    8,
+    6
+   ]
+  ]
+ },
+ "lidar_points": [
+  "OH_Statewide_Phase1_1_2019",
+  "IN_Statewide_B1_2017"
+ ],
+ "lidar_dem": [
+  [
+   "OH_Statewide_Phase1_2019_B19",
+   "Ohio statewide lidar, phase 1, 2019"
+  ],
+  [
+   "IN_Indiana_Statewide_LiDAR_2017_B17",
+   "Indiana statewide lidar, 2017"
+  ]
+ ],
+ "origin": {
+  "note": "Scene origin. Height 0 in the scene is this elevation.",
+  "east": 687000,
+  "north": 4593200,
+  "height": 248
+ },
+ "reference_grid": {
+  "note": "North-west corner of the grid in reference/case-fish-creek.json, found by matching its creek line to the USGS line",
+  "west": 665000,
+  "north": 4620500,
+  "cell": 150
+ },
+ "river_miles": {
+  "note": "Published river miles at distances (km) from the source, from reference/case-fish-creek.json",
+  "table": [
+   [
+    0.001,
+    36.52
+   ],
+   [
+    8.402,
+    31.3
+   ],
+   [
+    35.76,
+    14.3
+   ],
+   [
+    51.596,
+    5.6
+   ],
+   [
+    60.625,
+    0
+   ]
+  ]
+ }
 }

@@ -25,7 +25,7 @@
   "vertical": "NAVD88 metres"
  },
  "elevation_1m": {
-  "date": "2017 and 2019 lidar",
+  "date": "2017 (Indiana) and 2019 (Ohio) lidar",
   "license": "Public domain (U.S. Government)",
   "projects": {
    "IN_Indiana_Statewide_LiDAR_2017_B17": "Indiana statewide lidar, 2017",
@@ -40,19 +40,26 @@
  "imagery": {
   "date": "NAIP 2017 to 2021 for the lower 48 states, service refreshed June 2024",
   "license": "Public domain (USDA and USGS)",
-  "resolution": "about 1.8 m as served, resampled to 1 m",
+  "resolution": "about 1.8 m as served, resampled to 1 m and 4 m",
   "retrieved": "2026-12-26",
   "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
   "title": "USGS Imagery Only, mostly USDA NAIP, for the wider view"
  },
  "imagery_naip": {
-  "date": "2023-06-18",
+  "date": "2022 (Indiana) and 2023 (Ohio): 2022-06-18, 2022-06-21, 2022-08-16, 2023-06-18",
   "license": "Public domain (USDA)",
   "photos": [
+   "m_4108418_ne_17_030_20230618",
+   "m_4108418_se_16_060_20220618",
+   "m_4108418_se_17_030_20230618",
+   "m_4108425_se_16_060_20220621",
+   "m_4108426_ne_16_060_20220618",
+   "m_4108426_nw_16_060_20220816",
+   "m_4108426_sw_16_060_20220816",
    "m_4108434_ne_17_030_20230618",
    "m_4108435_nw_17_030_20230618"
   ],
-  "resolution": "photos at 0.3 m, used at 0.6 m",
+  "resolution": "photos at 0.6 m (Indiana) and 0.3 m (Ohio), used at 0.6 m",
   "retrieved": "2026-12-26",
   "source": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
   "title": "USDA NAIP aerial imagery, from the USGS NAIP Plus service"
@@ -66,12 +73,16 @@
   "title": "Annual NLCD land cover, Collection 1.2"
  },
  "point_cloud": {
-  "date": "2019",
+  "date": "2017 (Indiana) and 2019 (Ohio)",
   "license": "Public domain (U.S. Government)",
-  "resolution": "aggregated to 1 m",
+  "projects": [
+   "OH_Statewide_Phase1_1_2019",
+   "IN_Statewide_B1_2017"
+  ],
+  "resolution": "highest return per square metre",
   "retrieved": "2026-12-26",
-  "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/OH_Statewide_Phase1_1_2019",
-  "title": "USGS 3DEP lidar point cloud"
+  "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/",
+  "title": "USGS 3DEP lidar point clouds"
  },
  "roads_buildings": {
   "date": "live extract",

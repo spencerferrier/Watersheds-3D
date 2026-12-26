@@ -7,8 +7,8 @@ RAW, WORK = ROOT / 'gis/raw', ROOT / 'gis/work'
 OUT = ROOT / 'web/public/data'
 CRS = 'EPSG:26916'
 AREA = json.loads((ROOT / 'gis/area.json').read_text())
-STRETCH = tuple(AREA['stretch']['bounds'])      # xmin, ymin, xmax, ymax
-BASIN = tuple(AREA['basin']['bounds'])
+BASIN = tuple(AREA['basin']['bounds'])               # xmin, ymin, xmax, ymax
+ROOTB, TS = AREA['root'], 512
 for d in (RAW, WORK, OUT): d.mkdir(parents=True, exist_ok=True)
 
 # GDAL reads remote files in windows, so whole lidar tiles are never downloaded
@@ -51,3 +51,38 @@ def record(layer, **info):
     f = ROOT / 'gis/SOURCES.json'; j = json.loads(f.read_text()) if f.exists() else {}
     j[layer] = {**info, 'retrieved': datetime.date.today().isoformat()}
     f.write_text(json.dumps(j, indent=1, sort_keys=True, ensure_ascii=False) + '\n')
+
+# ---------- the corridor of 512 m detail tiles along the creek ----------
+def tile_bounds(c, r, n=1, pad=0):
+    w, t = ROOTB['west'] + c * TS, ROOTB['north'] - r * TS
+    return w - pad, t - n * TS - pad, w + n * TS + pad, t + pad
+def corridor():
+    """Detail tiles in order from mouth to source, and the ring of extra tiles around them."""
+    j = json.loads((WORK / 'corridor.json').read_text()); return [tuple(t) for t in j['tiles']], [tuple(t) for t in j['ring']]
+def mosaic(folder, c0, r0, n, pad, fill=0, bands=None, scale=1, dtype='f4'):
+    """Join per-tile .npy files into one array covering n x n tiles plus a margin (metres)."""
+    import numpy as np
+    S = TS * scale; P = pad * scale; k = -(-pad // TS); size = n * S + 2 * P
+    out = np.full((size, size) + (() if bands is None else (bands,)), fill, dtype)
+    for r in range(r0 - k, r0 + n + k):
+        for c in range(c0 - k, c0 + n + k):
+            f = RAW / folder / f'{c}_{r}.npy'
+            if not f.exists(): continue
+            a = np.load(f); x, y = (c - c0) * S + P, (r - r0) * S + P
+            xa, ya, xb, yb = max(0, x), max(0, y), min(size, x + S), min(size, y + S)
+            if xa < xb and ya < yb: out[ya:yb, xa:xb] = a[ya - y:yb - y, xa - x:xb - x]
+    return out
+class Tiles:
+    """Read values at any point from a folder of per-tile arrays, a tile at a time."""
+    def __init__(self, folder, fill=0.): self.f, self.fill, self.c = folder, fill, {}
+    def tile(self, c, r):
+        if (c, r) not in self.c:
+            if len(self.c) > 24: self.c.pop(next(iter(self.c)))
+            self.c[c, r] = mosaic(self.f, c, r, 1, 2, self.fill)
+        return self.c[c, r]
+    def __call__(self, e, n, order=1):
+        import numpy as np
+        from scipy import ndimage as nd
+        e, n = np.asarray(e, 'f8'), np.asarray(n, 'f8'); sh = e.shape; e, n = e.ravel(), n.ravel(); x, y = e - ROOTB['west'], ROOTB['north'] - n; c, r = (x // TS).astype(int), (y // TS).astype(int); out = np.empty(len(e)); k = r * 4096 + c
+        for t in np.unique(k): m = k == t; ct, rt = int(t % 4096), int(t // 4096); out[m] = nd.map_coordinates(self.tile(ct, rt), [y[m] - rt * TS + 1.5, x[m] - ct * TS + 1.5], order=order, mode='nearest')
+        return out.reshape(sh)

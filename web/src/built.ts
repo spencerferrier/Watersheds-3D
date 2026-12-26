@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { H0, patch } from './shared';
-import type { Stretch } from './data';
+import { type Bridge, type Building } from './data';
 
 /** Houses, barns, shops and bridges. Footprints are mapped; heights are measured by lidar; colours of walls, windows and doors are typical, not surveyed. */
 const K = { shingle: 0, siding: 1, metalWall: 2, brick: 3, flat: 4, metalRoof: 5, concrete: 6, deck: 7, trim: 8 };
@@ -12,31 +12,38 @@ class Build {
     this.quad(C.slice().reverse().map(a => [a[0], y1, a[1]]), col, kind, C.map(a => [a[0], a[1]]), [b1, b1, b1, b1], .5); }
 }
 const lin = (r: number, g: number, b: number) => { const c = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); return [c.r, c.g, c.b]; };
-export function makeBuilt(S: Stretch) {
+/** Buildings and bridges of one tile. old: the 1880 look, with timber bridges on the section roads that existed then. */
+export function makeBuilt(buildings: Building[], bridges: Bridge[], old = false): THREE.Mesh | null {
+  if (!buildings.length && !bridges.length) return null;
   const B = new Build(); let s = 5; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, W = [[232, 228, 218], [214, 206, 188], [186, 194, 198], [206, 212, 206], [168, 178, 172], [226, 214, 190], [156, 120, 98], [238, 238, 234]], BW = [[134, 44, 36], [226, 224, 216], [196, 186, 164], [150, 156, 158], [120, 52, 40]];
-  for (const b of S.buildings) {
+  for (const b of buildings) {
     const x = b.x, z = -b.y, base = b.z - H0, u = [Math.cos(b.a), -Math.sin(b.a)], w = [-u[1], u[0]], seed = R(), k = Math.sqrt(Math.min(1, Math.max(.6, b.fill))), L = b.l / 2 * k, D = b.w / 2 * k, rgb = b.rgb, g = (rgb[0] + rgb[1] + rgb[2]) / 3, roof = lin(...(rgb.map(v => Math.min(225, g + (v - g) * .55)) as [number, number, number])), big = b.area > 190 && b.l / b.w > 1.25 && b.ridge < 13, town = b.x > 1080 && b.y < -760, flat = b.area > 900 || (b.ring !== null && b.area > 420 && town) || (town && b.area > 260 && b.ridge - b.eave < 1.4);
     if (flat && (b.ring || true)) {
       const ring = b.ring ?? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + u[0] * i * L + w[0] * j * D, -(z + u[1] * i * L + w[1] * j * D)]), P = ring.map(p => new THREE.Vector2(p[0], -p[1])); if (THREE.ShapeUtils.area(P) < 0) P.reverse(); const top = Math.min(14, Math.max(3.6, b.eave + .6, b.ridge * .86)), col = lin(...(seed < .5 ? [168, 122, 100] : seed < .8 ? [198, 188, 170] : [156, 158, 156]) as [number, number, number]); let run = 0;
       P.forEach((a, i) => { const c = P[(i + 1) % P.length], l = a.distanceTo(c); B.quad([[c.x, -1, c.y], [a.x, -1, a.y], [a.x, top, a.y], [c.x, top, c.y]], col, K.brick, [[run + l, -1], [run, -1], [run, top], [run + l, top]], [base, base, base, base], seed, top); run += l; });
       for (const t of THREE.ShapeUtils.triangulateShape(P, [])) B.quad([t[2], t[1], t[0]].map(i => [P[i].x, top - .35, P[i].y]), roof, K.flat, [t[2], t[1], t[0]].map(i => [P[i].x, P[i].y]), [base, base, base], seed); continue;
     }
-    const farm = big || (!town && b.area > 150 && R() < .6), small = b.area < 32, eave = small ? Math.min(b.eave, 2.6) : b.eave, ridge = Math.max(b.ridge, eave + D * (farm ? .32 : .42)), wall = farm ? lin(...BW[(seed * BW.length) | 0] as [number, number, number]) : lin(...W[(seed * W.length) | 0] as [number, number, number]), wk = farm ? K.metalWall : K.siding, rk = farm ? K.metalRoof : K.shingle, o = small ? .15 : .4, dy = (ridge - eave) / D * o;
+    const farm = b.farm !== undefined ? b.farm > 0 : big || (!town && b.area > 150 && R() < .6), small = b.area < 32, eave = small ? Math.min(b.eave, 2.6) : b.eave, ridge = Math.max(b.ridge, eave + D * (farm ? .32 : .42)), wall = b.farm !== undefined ? (b.farm ? lin(...(seed < .4 ? [128, 62, 48] : [142, 132, 118]) as [number, number, number]) : lin(226, 222, 210)) : farm ? lin(...BW[(seed * BW.length) | 0] as [number, number, number]) : lin(...W[(seed * W.length) | 0] as [number, number, number]), wk = farm && b.farm === undefined ? K.metalWall : K.siding, rk = farm && b.farm === undefined ? K.metalRoof : K.shingle, o = small ? .15 : .4, dy = (ridge - eave) / D * o;
     const at = (i: number, j: number, y: number) => [x + u[0] * i + w[0] * j, y, z + u[1] * i + w[1] * j], q = [base, base, base, base];
     for (const j of [-1, 1]) { const a = at(-L * j, D * j, -1), c = at(L * j, D * j, -1); B.quad([a, c, [c[0], eave, c[2]], [a[0], eave, a[2]]], wall, wk, [[0, -1], [2 * L, -1], [2 * L, eave], [0, eave]], q, seed + j * .13, eave); }
     for (const i of [-1, 1]) { const a = at(L * i, D * i, -1), c = at(L * i, -D * i, -1), m = at(L * i, 0, ridge); B.quad([a, c, [c[0], eave, c[2]], m, [a[0], eave, a[2]]], wall, wk, [[0, -1], [2 * D, -1], [2 * D, eave], [D, ridge], [0, eave]], [base, base, base, base, base], seed + i * .21, eave); }
     for (const j of [-1, 1]) { const l = L + o; B.quad([at(-l * j, (D + o) * j, eave - dy), at(l * j, (D + o) * j, eave - dy), at(l * j, 0, ridge + .06), at(-l * j, 0, ridge + .06)], roof, rk, [[0, 0], [2 * l, 0], [2 * l, D + o], [0, D + o]], q, seed); B.quad([at(l * j, (D + o) * j, eave - dy - .16), at(-l * j, (D + o) * j, eave - dy - .16), at(-l * j, 0, ridge - .1), at(l * j, 0, ridge - .1)], lin(210, 208, 200), K.trim, [[0, 0], [1, 0], [1, 1], [0, 1]], q, seed); B.quad([at(-l * j, (D + o) * j, eave - dy - .16), at(l * j, (D + o) * j, eave - dy - .16), at(l * j, (D + o) * j, eave - dy), at(-l * j, (D + o) * j, eave - dy)], lin(225, 224, 218), K.trim, [[0, 0], [1, 0], [1, 1], [0, 1]], q, seed); }
     if (!farm && !small && seed > .35) { const c = at(L * (seed - .7), D * .25, 0); B.box([c[0], c[2]], u, [.35, .35], eave, ridge + .75, base, base, lin(140, 92, 76), K.brick); }
   }
-  for (const b of S.bridges) {
-    const a = [b.a[0], -b.a[1]], c = [b.b[0], -b.b[1]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), u = [(c[0] - a[0]) / l, (c[1] - a[1]) / l], w = [-u[1], u[0]], ext = 3.2, h0 = b.a[2] - H0, h1 = b.b[2] - H0, m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], hf = l / 2 + ext, P = (t: number, j: number, y: number) => [m[0] + u[0] * hf * t + w[0] * j, y, m[1] + u[1] * hf * t + w[1] * j], con = lin(176, 172, 162), H = b.half;
-    B.quad([P(-1, H, .07), P(1, H, .07), P(1, -H, .07), P(-1, -H, .07)], con, K.deck, [[0, H], [2 * hf, H], [2 * hf, -H], [0, -H]], [h0, h1, h1, h0], H); // road on the deck
+  for (const b of bridges) { if (old && !['tertiary', 'unclassified', 'secondary', 'primary'].includes(b.kind)) continue;
+    const a = [b.a[0], -b.a[1]], c = [b.b[0], -b.b[1]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), u = [(c[0] - a[0]) / l, (c[1] - a[1]) / l], w = [-u[1], u[0]], ext = 3.2, h0 = b.a[2] - H0, h1 = b.b[2] - H0, m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], hf = l / 2 + ext, P = (t: number, j: number, y: number) => [m[0] + u[0] * hf * t + w[0] * j, y, m[1] + u[1] * hf * t + w[1] * j], con = old ? lin(120, 100, 78) : lin(176, 172, 162), H = old ? 2.6 : b.half;
+    B.quad([P(-1, H, .07), P(1, H, .07), P(1, -H, .07), P(-1, -H, .07)], con, old ? K.trim : K.deck, [[0, H], [2 * hf, H], [2 * hf, -H], [0, -H]], [h0, h1, h1, h0], H); // road on the deck
     for (const j of [-1, 1]) { const e = H * j; B.quad([P(-j, e, -.75), P(j, e, -.75), P(j, e, .82), P(-j, e, .82)], con, K.concrete, [[0, 0], [2 * hf, 0], [2 * hf, 1.6], [0, 1.6]], j > 0 ? [h0, h1, h1, h0] : [h1, h0, h0, h1], .5); const f = (H - .3) * j; B.quad([P(j, f, 0), P(-j, f, 0), P(-j, f, .82), P(j, f, .82)], con, K.concrete, [[0, 0], [2 * hf, 0], [2 * hf, .8], [0, .8]], j > 0 ? [h1, h0, h0, h1] : [h0, h1, h1, h0], .5); B.quad([P(-j, e, .82), P(j, e, .82), P(j, f, .82), P(-j, f, .82)], con, K.concrete, [[0, 0], [2 * hf, 0], [2 * hf, .3], [0, .3]], j > 0 ? [h0, h1, h1, h0] : [h1, h0, h0, h1], .5); for (let g = 0; g < 2; g++) { const y = (g + .5) * H / 2 * j; B.quad([P(-j, y, -1.35), P(j, y, -1.35), P(j, y, -.7), P(-j, y, -.7)], lin(120, 118, 112), K.concrete, [[0, 0], [9, 0], [9, 1], [0, 1]], j > 0 ? [h0, h1, h1, h0] : [h1, h0, h0, h1], .5); } }
     B.quad([P(-1, -H, -.75), P(1, -H, -.75), P(1, H, -.75), P(-1, H, -.75)], lin(110, 108, 102), K.concrete, [[0, 0], [9, 0], [9, 9], [0, 9]], [h0, h1, h1, h0], .5);
     const bed = Math.min(h0, h1) - 5.2; for (const t of [-.36, .36]) { const p = [m[0] + u[0] * hf * t, m[1] + u[1] * hf * t]; B.box(p, w, [H - .4, .42], -.4, -.72, bed, (h0 + h1) / 2, con, K.concrete); }
     for (const t of [-1, 1]) { const p = [m[0] + u[0] * (l / 2 - .2) * t, m[1] + u[1] * (l / 2 - .2) * t]; B.box(p, w, [H + .15, .5], -.4, -.02, bed + 1, (h0 + h1) / 2, con, K.concrete); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('aQ', new THREE.Float32BufferAttribute(B.q, 4)); g.setAttribute('aE', new THREE.Float32BufferAttribute(B.e, 2)); g.setIndex(B.ix);
+  g.computeBoundingSphere(); g.boundingSphere!.center.y = 0; g.boundingSphere!.radius += 700; const K2 = kit(), o = new THREE.Mesh(g, K2.m); o.castShadow = o.receiveShadow = true; o.customDepthMaterial = K2.d; return o;
+}
+let kit_: { m: THREE.Material; d: THREE.Material } | undefined;
+function kit() {
+  if (kit_) return kit_;
   const vh = 'attribute vec4 aQ; attribute vec2 aE; varying vec4 vQ; varying float vH; varying vec3 vB;\nvoid main() {', vb = 'vec3 transformed=vec3(position.x,aE.x*uEx+position.y,position.z); vQ=aQ; vH=aE.y; vB=transformed;';
   const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'built', {}, s => {
     s.vertexShader = s.vertexShader.replace('void main() {', vh).replace('#include <begin_vertex>', vb);
@@ -53,7 +60,7 @@ else if(k<6.5){ c*=.62+.55*fbm(vec2(u*.8,v*1.7)+vB.xz*.3); c*=1.-.3*smoothstep(.
 else if(k<7.5){ c=vec3(.125,.122,.118)*(.75+.5*fbm(vB.xz*.9)); float a=abs(v), lw=.055+dc*.0011; c=mix(c,vec3(.55,.40,.07),(1.-smoothstep(.02,.02+dc*.0012,abs(a-.13)-lw))*.8/(1.+dc*.004)); }
 if(k<.5||k>3.5&&k<5.5||k>6.5&&k<7.5) c=mix(c,vec3(.8,.84,.9),uSnow*(k>6.5?.2:.8)*smoothstep(.1,.4,gr+uSnow*.3)); diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMe;');
   });
-  const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), 'builtD', {}, s => { s.vertexShader = s.vertexShader.replace('void main() {', vh).replace('#include <begin_vertex>', vb); }); (o.customDepthMaterial as any).fog = false; return o;
+  const d = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), 'builtD', {}, s => { s.vertexShader = s.vertexShader.replace('void main() {', vh).replace('#include <begin_vertex>', vb); }); (d as any).fog = false; return kit_ = { m, d };
 }
 /** The canoe the viewer sits in: 4.9 m long, 0.9 m wide. */
 export function makeCanoe() {

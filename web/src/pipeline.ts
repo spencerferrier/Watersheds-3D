@@ -19,8 +19,12 @@ void main(){ vec3 c=tm(texture2D(t,v).rgb*1.55);
     this.a?.depthTexture?.dispose(); this.a?.dispose(); this.b?.dispose(); const d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.a = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: q.msaa, depthTexture: d, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.b = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     const o = this.water.own; o.uRes.value.set(w, h); o.uScene.value = this.a.texture; o.uDepth.value = d; o.uSteps.value = q.ssr; const c = (this.copy.material as THREE.ShaderMaterial).uniforms, m = (this.out.material as THREE.ShaderMaterial).uniforms; c.t.value = this.a.texture; c.d.value = d; m.t.value = this.b.texture; m.px.value.set(1 / w, 1 / h); m.fx.value = q.msaa ? 0 : 1;
   }
-  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, exposure: number) {
-    const gl = this.gl, o = this.water.own; o.uNF.value.set(cam.near, cam.far); o.uProj.value.copy(cam.projectionMatrix); o.uInvP.value.copy(cam.projectionMatrixInverse);
-    gl.setRenderTarget(this.a); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(this.b); gl.clear(); this.copy.render(gl); gl.render(this.wet, cam); (this.out.material as THREE.ShaderMaterial).uniforms.e.value = exposure; gl.setRenderTarget(null); this.out.render(gl);
+  /** split below 0 draws one picture; from 0 to 1 it draws two eras, meeting at that part of the width. apply() sets up each side. */
+  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, exposure: number, split = -1, apply: (side: number, water: boolean) => void) {
+    const gl = this.gl, o = this.water.own, w = this.a.width, h = this.a.height, x = Math.round(w * split), n = split < 0 ? 1 : 2; o.uNF.value.set(cam.near, cam.far); o.uProj.value.copy(cam.projectionMatrix); o.uInvP.value.copy(cam.projectionMatrixInverse);
+    const cut = (t: THREE.WebGLRenderTarget, i: number) => { t.scissorTest = n > 1; if (n > 1) t.scissor.set(i ? x : 0, 0, i ? w - x : x, h); else t.scissor.set(0, 0, w, h); gl.setRenderTarget(t); };
+    for (let i = 0; i < n; i++) { apply(i, false); cut(this.a, i); gl.clear(); gl.render(scene, cam); }
+    this.b.scissorTest = false; gl.setRenderTarget(this.b); gl.clear(); this.copy.render(gl); for (let i = 0; i < n; i++) { if (n > 1) apply(i, true); cut(this.b, i); gl.render(this.wet, cam); }
+    (this.out.material as THREE.ShaderMaterial).uniforms.e.value = exposure; gl.setRenderTarget(null); this.out.render(gl);
   }
 }
