@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fish Creek through time</title>
+<meta name="claude:search" content="An interactive 3D model of the Fish Creek watershed in northeast Indiana and northwest Ohio. Fly over the basin or follow the creek from source to mouth past ten stops, and slide through time from the ice age to 1880, the 1993 diesel spill, today and two 2075 scenarios. Topographic-map look with a river-blue control deck. Also called a watershed flyover, creek tour or virtual river walk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1d1a);--ink:light-dark(#13251d,#e9f3ec);--soft:light-dark(#4b5f55,#a9bdb2);--rule:light-dark(#d5dfd8,#29403a);--deck:light-dark(#0f5880,#0b3f5c);--sky1:light-dark(#9fd0ea,#12303f);--sky2:light-dark(#eef6ee,#4b6a70);--hot:#e8452c;--plate:light-dark(#ffffffeb,#0e1d1aeb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "National Park",Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;grid-template-rows:minmax(0,1fr) auto;height:100%}
+.stage{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.plate{position:absolute;left:12px;top:12px;max-width:min(330px,calc(100% - 24px));pointer-events:none}
+.plate h1{font-size:clamp(26px,4vw,40px);line-height:1.02;font-weight:800}
+.plate p{font-size:14px;line-height:1.35;margin-top:4px;font-weight:600}
+.views{position:absolute;right:12px;top:12px;display:flex;background:var(--plate);border-radius:8px;overflow:hidden}
+.views button{padding:0 14px;font-weight:600;font-size:15px}
+.views [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cap{position:absolute;left:12px;right:12px;bottom:12px;max-width:600px;background:var(--plate);border-radius:8px;padding:10px 14px;pointer-events:none}
+.cap b{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.cap span{display:block;font-size:17px;line-height:1.35;font-weight:600}
+#pins button{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:0;white-space:nowrap;font-size:14px;font-weight:600;transform-origin:0 0}
+#pins i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--deck);color:#fff;border:2px solid #fff}
+#pins span{background:var(--plate);padding:1px 7px;border-radius:5px}
+#pins .on i{background:var(--hot)}
+#pins em{position:absolute;left:0;top:0;font-style:normal;font-size:13px;font-weight:600;line-height:20px;white-space:nowrap;pointer-events:none;color:#13251d;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+#pins .wet{font-style:italic;color:#0b4a73}
+.deck{background:var(--deck);color:#fff;padding:10px max(12px,env(safe-area-inset-left,0px)) 12px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.go{width:48px;height:48px;border-radius:50%;background:#fff;color:#0f5880;display:grid;place-items:center}
+.go svg{width:22px;height:22px;fill:currentColor}
+.lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.3}
+.lab b{font-weight:600}
+.prof{position:relative;height:58px}
+.prof svg{position:absolute;inset:0;width:100%;height:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;margin:0;display:block;cursor:pointer}
+#dist{position:absolute;inset:0;height:58px}
+#dist::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:58px;background:linear-gradient(90deg,transparent 7px,var(--hot) 7px 11px,transparent 11px);border:0}
+#dist::-moz-range-thumb{width:18px;height:58px;background:linear-gradient(90deg,transparent 7px,var(--hot) 7px 11px,transparent 11px);border:0;border-radius:0}
+#time{height:30px}
+#time::-webkit-slider-runnable-track{height:4px;background:#ffffff80;border-radius:2px}
+#time::-moz-range-track{height:4px;background:#ffffff80;border-radius:2px}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--hot);border:3px solid #fff}
+#time::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--hot);border:3px solid #fff}
+.ticks{position:relative;height:36px}
+.ticks button{position:absolute;transform:translateX(-50%);padding:0 4px;font-size:13px;min-height:36px;white-space:nowrap;opacity:.85}
+.ticks button:last-child{transform:translateX(-62%)}
+.ticks [aria-pressed=true]{font-weight:800;opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px;text-decoration-color:var(--hot)}
+.flow{display:flex;align-items:center;gap:4px;font-size:14px}
+.flow button{padding:0 12px;border-radius:6px;min-height:40px}
+.flow [aria-pressed=true]{background:#fff;color:#0f5880;font-weight:600}
+.panel{grid-row:1/3;grid-column:2;overflow-y:auto;padding:20px 22px 28px;border-left:1px solid var(--rule)}
+.panel h2{font-size:32px;line-height:1.05;font-weight:800;margin:2px 0 8px}
+.panel h3{font-size:16px;font-weight:800;margin:18px 0 2px}
+.panel p{max-width:66ch}
+.now{margin-top:12px;background:light-dark(#e6f1f7,#123243);padding:12px 14px;border-radius:8px}
+.now small{display:block;font-size:14px;color:var(--soft)}
+.meta{font-size:15px;color:var(--soft)}
+.nav{display:flex;gap:8px;margin-top:20px}
+.nav button{flex:1;border:1.5px solid var(--ink);border-radius:8px;font-weight:600}
+.nav button:disabled{opacity:.35;cursor:default}
+.bar{display:grid;grid-template-columns:108px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px;margin-top:5px}
+.bar div{height:14px;background:light-dark(#eef2ef,#1c322c)}.bar div i{display:block;height:100%}
+.bar b{text-align:right;font-weight:600}
+.fine{font-size:14px;color:var(--soft);margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+@media(max-width:860px){html,body{height:auto}.app{display:block;height:auto}
+ .stage{height:max(320px,calc(100vh - 300px));height:max(320px,calc(100svh - 300px))}.panel{border:0;padding:18px 16px 32px}
+ .plate{top:62px}.views{left:12px;right:12px}.views button{flex:1;padding:0 6px}.plate h1{font-size:26px}.cap span{font-size:16px}}
+</style></head><body>
+<main class="app">
+ <section class="stage" id="stage" aria-label="3D watershed view">
+  <canvas id="cv" role="img" aria-label="3D model of the watershed. Use the distance and time sliders below to move."></canvas>
+  <div id="pins"></div>
+  <div class="plate"><h1 id="name">Creek tour</h1><p id="note">Loading the terrain…</p></div>
+  <div class="views" id="views" role="group" aria-label="View"><button data-v="over" aria-pressed="true">Overview</button><button data-v="fly" aria-pressed="false">Follow</button><button data-v="bank" aria-pressed="false">Creekside</button></div>
+  <div class="cap" id="cap" hidden><b id="capA"></b><span id="capB"></span></div>
+ </section>
+ <section class="deck" aria-label="Travel controls">
+  <div class="row"><button class="go" id="playD" aria-label="Travel downstream"></button>
+   <div><div class="lab"><b id="dA">Source</b><span id="dB"></span></div>
+    <div class="prof"><svg id="prof" aria-hidden="true"></svg><input type="range" id="dist" min="0" max="1000" value="0" aria-label="Distance along the creek"></div></div></div>
+  <div class="row"><button class="go" id="playT" aria-label="Play through time"></button>
+   <div><div class="lab"><b id="tA">Today</b><span id="tB"></span></div>
+    <input type="range" id="time" min="0" max="6" step="0.01" value="4" aria-label="Era"><div class="ticks" id="ticks"></div></div></div>
+  <div class="flow" id="flow" role="group" aria-label="Creek flow"><span>Flow</span><button data-f="low" aria-pressed="false">Low</button><button data-f="normal" aria-pressed="true">Normal</button><button data-f="flood" aria-pressed="false">Flood</button></div>
+ </section>
+ <aside class="panel" aria-label="What this place means">
+  <p class="meta" id="pMeta"></p><h2 id="pName">Finding the creek</h2>
+  <div class="now"><small id="pEra"></small><p id="pNow"></p></div>
+  <h3>Water and land</h3><p id="pWater"></p><h3>Life</h3><p id="pLife"></p><h3>People</h3><p id="pPeople"></p><h3>Look for</h3><p id="pLook"></p>
+  <div class="nav"><button id="prev">Previous stop</button><button id="next">Next stop</button></div>
+  <h3 id="uHead">Upstream of here</h3><p class="meta" id="uArea"></p><div id="bars"></div>
+  <p class="fine" id="fine"></p>
+ </aside>
+</main>
+<script src="three.min.js"></script>
+<script>
+{ // Creek tour viewer. Everything about a place comes from the case file named here.
+const CASE = 'case-fish-creek.json';
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mi = km => (km * .621371).toFixed(1) + ' mi', PLAY = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
+$('playD').innerHTML = $('playT').innerHTML = PLAY;
+
+const start = async saved => {
+ let C;
+ try { const r = await fetch(CASE); if (!r.ok) throw 0; C = await r.json(); }
+ catch { $('note').textContent = 'The case file did not load. Reload the page to try again.'; return; }
+ const { nx, ny, widthKm: WK, heightKm: HK, heights: Z, drain, exaggeration: EX } = C.terrain, U = 10; // 10 scene units per km
+ const zMin = Z.reduce((a, b) => Math.min(a, b)), Y = z => (z - zMin) / 100 * EX, NE = C.eras.length, keys = Object.keys(C.classes);
+ const S = { km: saved.km ?? 0, t: saved.t ?? C.refEra, view: saved.view ?? 'over', flow: 'normal', playD: false, playT: false, dwell: 0 };
+
+ // ---------- creek geometry: every era's path has the same number of points, so eras can be blended ----------
+ const ref = C.paths[C.eras[C.refEra].path], NP = ref.length, cum = P => { let s = 0; return P.map((p, i) => i ? s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0); };
+ const refRaw = cum(ref), refKm = refRaw.map(k => k * (C.lengthKm ?? refRaw.at(-1)) / refRaw.at(-1)), KM = refKm[NP - 1], eraLen = C.eras.map(e => cum(C.paths[e.path])[NP - 1] * KM / refRaw[NP - 1]), oneCourse = Object.keys(C.paths).length === 1;
+ // published river miles count up from the mouth; the case gives [km from source, river mile] pairs
+ const RM = C.riverMiles, rmAt = km => { let i = 1; while (i < RM.length - 1 && RM[i][0] < km) i++; const [a, b] = [RM[i - 1], RM[i]]; return Math.max(0, lerp(a[1], b[1], (km - a[0]) / (b[0] - a[0]))); }, where = km => RM ? `River mile ${rmAt(km).toFixed(1)}` : mi(km);
+ const hAt = (x, y) => { const u = clamp(x / WK * (nx - 1), 0, nx - 1.001), v = clamp(y / HK * (ny - 1), 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i;
+  // same triangle split as the mesh, so draped lines sit on the surface
+  return a + b <= 1 ? Z[k] + (Z[k + 1] - Z[k]) * a + (Z[k + nx] - Z[k]) * b : Z[k + nx + 1] + (Z[k + nx] - Z[k + nx + 1]) * (1 - a) + (Z[k + 1] - Z[k + nx + 1]) * (1 - b); };
+ const eraMix = () => { const a = Math.min(NE - 1, Math.floor(S.t)), b = Math.min(NE - 1, a + 1); return [a, b, S.t - a]; };
+ const kmToI = km => { let lo = 0, hi = NP - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; refKm[m] <= km ? lo = m : hi = m; } return lo + clamp((km - refKm[lo]) / (refKm[hi] - refKm[lo] || 1), 0, 1); };
+ let path = [], mid = [];                                  // current centreline and its smoothed version
+ const buildPath = () => { const [a, b, t] = eraMix(), A = C.paths[C.eras[a].path], B = C.paths[C.eras[b].path];
+  path = A.map((p, i) => { const x = lerp(p[0], B[i][0], t), y = lerp(p[1], B[i][1], t); return { x: x * U, z: y * U, y: Y(hAt(x, y)) }; });
+  let lowest = 1e9; for (const p of path) { lowest = Math.min(lowest, p.y); p.w = lowest; } // the water surface never runs uphill
+  for (const p of path) p.y = Math.max(p.y, p.w) + .12;
+  const q = Math.round(NP * 1.2 / KM); mid = path.map((_, i) => { let x = 0, y = 0, z = 0, n = 0; for (let k = Math.max(0, i - q); k <= Math.min(NP - 1, i + q); k++) { x += path[k].x; y += path[k].y; z += path[k].z; n++; } return { x: x / n, y: y / n, z: z / n }; }); };
+ const along = (P, i) => { i = clamp(i, 0, NP - 1); const a = Math.floor(i), b = Math.min(NP - 1, a + 1), t = i - a; return { x: lerp(P[a].x, P[b].x, t), y: lerp(P[a].y, P[b].y, t), z: lerp(P[a].z, P[b].z, t) }; };
+
+ // ---------- what drains to each point of the creek, by era ----------
+ const bins = Math.ceil(KM * 10) + 2, tally = C.eras.map(e => { const T = keys.map(() => new Float64Array(bins)); for (let i = 0; i < drain.length; i++) if (drain[i] >= 0) T[keys.indexOf(e.cover[i])][Math.min(bins - 1, drain[i])]++;
+  T.forEach(a => { for (let i = 1; i < bins; i++) a[i] += a[i - 1]; }); return T; });
+ const cellKm2 = WK / (nx - 1) * HK / (ny - 1);
+
+ // ---------- 3D scene ----------
+ let gl = null, R3 = null;
+ if (window.THREE) try { gl = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, alpha: true }); } catch {}
+ const cols = keys.map(k => C.classes[k].color);
+ if (gl) R3 = (() => {
+  const T = THREE, scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .3, 2400), W = WK * U, H = HK * U;
+  gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); scene.fog = new T.Fog(0xffffff, 60, 420);
+  const hemi = new T.HemisphereLight(0xffffff, 0x9a9a80, 1.5), sun = new T.DirectionalLight(0xfff1d8, 2.4); sun.position.set(-120, 130, -90); scene.add(hemi, sun);
+  const geo = new T.BufferGeometry(), pos = new Float32Array(nx * ny * 3), col = new Float32Array(nx * ny * 3), inn = new Float32Array(nx * ny), idx = [];
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) { pos.set([i / (nx - 1) * W, Y(Z[k]), j / (ny - 1) * H], k * 3); inn[k] = drain[k] >= 0 ? 1 : 0; if (i < nx - 1 && j < ny - 1) idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setAttribute('inn', new T.BufferAttribute(inn, 1)); geo.setIndex(idx); geo.computeVertexNormals();
+  const land = new T.MeshLambertMaterial({ vertexColors: true }), step = Y(zMin + C.terrain.contourM);
+  land.onBeforeCompile = s => { // contour lines every contourM metres, and the watershed divide
+   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float inn; varying float vIn; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn=inn; vH=position.y;');
+   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vIn; varying float vH;').replace('#include <color_fragment>', `#include <color_fragment>
+    float q=vH/${step.toFixed(4)}, w=fwidth(q); float ln=(1.-smoothstep(0.,1.3,abs(fract(q-.5)-.5)/max(w,1e-4)))*(1.-smoothstep(.15,.5,w));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.2,.08),ln*.38);
+    float dv=1.-smoothstep(1.2,2.6,abs(vIn-.5)/max(fwidth(vIn),1e-4)); if(vIn>.02&&vIn<.98) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.06,.02),dv);`); };
+  scene.add(new T.Mesh(geo, land));
+  // cut sides of the block
+  const side = [], base = -7, wall = (a, b) => side.push(...a, a[0], base, a[2], ...b, ...b, a[0], base, a[2], b[0], base, b[2]), at = (i, j) => { const k = (j * nx + i) * 3; return [pos[k], pos[k + 1], pos[k + 2]]; };
+  for (let i = 0; i < nx - 1; i++) { wall(at(i, ny - 1), at(i + 1, ny - 1)); wall(at(i + 1, 0), at(i, 0)); } for (let j = 0; j < ny - 1; j++) { wall(at(0, j), at(0, j + 1)); wall(at(nx - 1, j + 1), at(nx - 1, j)); }
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.computeVertexNormals(); scene.add(new T.Mesh(sg, new T.MeshLambertMaterial({ color: 0xa9825c, side: T.DoubleSide })));
+  // water ribbons, with moving streaks
+  const tc = document.createElement('canvas'); tc.width = 64; tc.height = 256; { const g = tc.getContext('2d'); g.fillStyle = '#2b8fc4'; g.fillRect(0, 0, 64, 256); for (let i = 0; i < 34; i++) { g.fillStyle = i % 3 ? '#54acd6' : '#a8dcf0'; g.fillRect((i * 29) % 62, (i * 71) % 256, 2, 16 + (i * 13) % 30); } }
+  const tex = new T.CanvasTexture(tc); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.colorSpace = T.SRGBColorSpace;
+  const wMat = new T.MeshLambertMaterial({ map: tex, side: T.DoubleSide, emissive: 0x1f6f99 }), sMat = new T.MeshLambertMaterial({ color: 0x2b8fc4, emissive: 0x1f6f99, side: T.DoubleSide }), fMat = new T.MeshLambertMaterial({ color: 0x7fb0b4, emissive: 0x2c5a62, transparent: true, opacity: .8, side: T.DoubleSide });
+  const ribbon = mat => { const m = new T.Mesh(new T.BufferGeometry(), mat); m.frustumCulled = false; scene.add(m); return m; };
+  const lay = (m, P, half, lift = 0, level = null) => { const n = P.length; if (n < 2) { m.visible = false; return; } m.visible = true; const v = new Float32Array(n * 6), uv = new Float32Array(n * 4), nr = new Float32Array(n * 6), ix = []; let s = 0;
+   for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, h = half(i / (n - 1)), y = level ?? P[i].y + (typeof lift === 'function' ? lift(i / (n - 1)) : lift); if (i) s += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z);
+    v.set([P[i].x + dz / L * h, y, P[i].z - dx / L * h, P[i].x - dz / L * h, y, P[i].z + dx / L * h], i * 6); nr.set([0, 1, 0, 0, 1, 0], i * 6); uv.set([0, -s / 9, 1, -s / 9], i * 4); if (i) { const k = i * 2; ix.push(k - 2, k, k - 1, k, k + 1, k - 1); } }
+   m.geometry.dispose(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(v, 3)); g.setAttribute('normal', new T.BufferAttribute(nr, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(ix); m.geometry = g; };
+  const creek = ribbon(wMat), flood = ribbon(fMat), ponds = C.structures.filter(s => s.riseM).map(s => ({ s, m: ribbon(sMat) }));
+  for (const t of C.tributaries) lay(ribbon(sMat), t.map(p => ({ x: p[0] * U, z: p[1] * U, y: Y(hAt(...p)) })), f => .1 + .16 * f, .1);
+  // roads and other fixed lines, places, and spills that ride on the creek
+  const roads = (C.lines ?? []).map(l => { const m = ribbon(new T.MeshLambertMaterial({ color: l.color, side: T.DoubleSide })), P = []; l.pts.forEach((p, i) => { const q = l.pts[i + 1]; const n = q ? Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .1) : 1; for (let k = 0; k < n; k++) { const x = q ? lerp(p[0], q[0], k / n) : p[0], y = q ? lerp(p[1], q[1], k / n) : p[1]; P.push({ x: x * U, z: y * U, y: Y(hAt(x, y)) }); } }); lay(m, P, () => l.width, .16); return { l, m }; });
+  const spills = C.structures.filter(s => s.type === 'plume').map(s => ({ s, m: ribbon(new T.MeshLambertMaterial({ color: s.color, side: T.DoubleSide, transparent: true })) }));
+  // structures
+  const built = C.structures.filter(s => s.type !== 'plume').map(s => { const g = new T.Group(), dam = s.type === 'dam', m = new T.MeshLambertMaterial({ color: dam ? 0xd8d4cb : 0x6b625c }), h = dam ? s.riseM * EX / 100 + .25 : .16, b = new T.Mesh(new T.BoxGeometry(dam ? 5 : 4.4, h, dam ? .4 : .5), m); b.position.y = dam ? h / 2 : .5; g.add(b);
+   if (!dam) for (const x of [-1.5, 1.5]) { const p = new T.Mesh(new T.BoxGeometry(.2, .6, .4), m); p.position.set(x, .2, 0); g.add(p); } scene.add(g); return { s, g }; });
+  // trees and buildings are symbols: larger than life, placed where the era's land cover has them
+  const small = innerWidth < 700, NT = small ? 9000 : 16000, NB = 1300, rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const cellAt = (x, z) => Math.round(clamp(z / H, 0, 1) * (ny - 1)) * nx + Math.round(clamp(x / W, 0, 1) * (nx - 1)), anyU = i => C.eras.some(e => 'UR'.includes(e.cover[i])), pathKeys = Object.keys(C.paths);
+  const seat = (want, test, spread) => { const out = []; for (let g = 0; out.length < want && g < want * 30; g++) { let x, z; if (rnd() < spread) { const p = ref[(rnd() * NP) | 0], a = rnd() * 6.283, d = rnd() ** 1.6 * 16; x = p[0] * U + Math.cos(a) * d; z = p[1] * U + Math.sin(a) * d; } else { x = rnd() * W; z = rnd() * H; } if (x < 0 || z < 0 || x > W || z > H) continue; const c = cellAt(x, z); if (drain[c] < 0 || !test(c)) continue;
+    const dist = {}; for (const k of pathKeys) { let b = 1e9; const P = C.paths[k]; for (let i = 0; i < NP; i += 3) { const dx = P[i][0] * U - x, dz = P[i][1] * U - z, q = dx * dx + dz * dz; if (q < b) b = q; } dist[k] = Math.sqrt(b); } out.push({ x, z, y: Y(hAt(x / U, z / U)), c, dist, s: .42 + rnd() * .4, r: rnd(), pond: C.structures.find(s => s.riseM && Math.hypot(...[0, 1].map(q => ref[Math.round(kmToI(s.km))][q] * U - [x, z][q])) < 16 && dist[C.eras[C.refEra].path] < 3.6) }); } return out; };
+  const trees = seat(NT, () => true, .5), homes = seat(NB, anyU, .3);
+  const inst = (g, c, n) => { const m = new T.InstancedMesh(g, new T.MeshLambertMaterial({ color: c, flatShading: true }), n); m.frustumCulled = false; m.count = n; scene.add(m); return m; };
+  const leafG = new T.IcosahedronGeometry(.5, 0); leafG.scale(1, 1.15, 1); leafG.translate(0, .5, 0); const coneG = new T.ConeGeometry(.34, 1.3, 5); coneG.translate(0, .6, 0); const homeG = new T.BoxGeometry(.5, .42, .7); homeG.translate(0, .2, 0);
+  const leaf = inst(leafG, 0xffffff, trees.length), cone = inst(coneG, 0x3f6a50, trees.length), home = inst(homeG, 0xf3ece2, homes.length), tint = new T.Color();
+  trees.forEach((t, i) => leaf.setColorAt(i, tint.setHSL(.27 + t.r * .06, .38, .3 + t.r * .1)));
+  const LEAF = { F: 1, S: .92, R: .06, W: .12, P: .07, C: .03, U: .16, T: 0 }, M = new T.Matrix4(), put = (m, i, o, s) => { M.makeRotationY(o.r * 6.28); M.scale({ x: s, y: s, z: s }); M.setPosition(o.x, o.y, o.z); m.setMatrixAt(i, M); };
+  const dry = (e, o) => !o.pond?.eras[e], has = (e, o) => dry(e, o) && o.r < (LEAF[C.eras[e].cover[o.c]] ?? 0) && o.dist[C.eras[e].path] > 1 ? 1 : 0, cold = (e, o) => C.eras[e].cover[o.c] === 'T' && o.r < .4 && o.dist[C.eras[e].path] > .8 ? 1 : 0, live = (e, o) => dry(e, o) && (C.eras[e].cover[o.c] === 'U' || (C.eras[e].cover[o.c] === 'R' && o.r < .3)) && o.dist[C.eras[e].path] > 1 ? 1 : 0;
+  // the traveller
+  const boat = new T.Group(), hull = new T.Mesh(new T.SphereGeometry(.5, 14, 8), new T.MeshLambertMaterial({ color: 0xe8452c, emissive: 0x5a1206 })); hull.scale.set(.42, .3, 1.5); const pole = new T.Mesh(new T.CylinderGeometry(.12, .12, 9, 6), hull.material); pole.position.y = 4.5; const flag = new T.Mesh(new T.SphereGeometry(1.1, 14, 10), hull.material); flag.position.y = 9.5; const far = new T.Group(); far.add(pole, flag); boat.add(hull, far); scene.add(boat);
+  const palette = cols.map(c => new T.Color(c)), pale = new T.Color('#dfe4d8');
+  const flowNow = () => { const [a, b, t] = eraMix(); return lerp(C.eras[a].flow, C.eras[b].flow, t) * (S.flow === 'low' ? .5 : 1); };
+  const water = () => { const k = flowNow(); lay(creek, path, f => (.16 + .5 * f) * k); flood.visible = false; if (S.flow === 'flood') lay(flood, mid, f => 1 + 6 * f, f => .12 + .6 * f);
+   const [a, b, t] = eraMix(); for (const { s, m } of ponds) { const on = lerp(s.eras[a], s.eras[b], t), i = Math.round(kmToI(s.km)), top = path[i].y + s.riseM * EX / 100 * on; let j = i; while (j > 0 && path[j].y < top) j--; lay(m, on > .02 ? mid.slice(j, i + 1) : [], () => 3.4, 0, top); }
+   for (const { s, m } of spills) { const on = lerp(s.eras[a], s.eras[b], t), i = Math.round(kmToI(s.km)); lay(m, on > .02 ? path.slice(i) : [], () => .5 * k, .05); m.material.opacity = on * .9; }
+   for (const { l, m } of roads) m.visible = lerp(l.eras[a], l.eras[b], t) > .5; };
+  const era = () => { const [a, b, t] = eraMix(), A = C.eras[a].cover, B = C.eras[b].cover;
+   for (let k = 0; k < nx * ny; k++) { const p = palette[keys.indexOf(A[k])], q = palette[keys.indexOf(B[k])], i = (k % nx), j = (k / nx) | 0, crop = (A[k] === 'C' || B[k] === 'C') ? 1 + ((((i >> 1) * 7 + (j >> 1) * 13) % 5) - 2) * .045 : 1; let r = lerp(p.r, q.r, t) * crop, g = lerp(p.g, q.g, t) * crop, l = lerp(p.b, q.b, t) * crop; if (!inn[k]) { r = lerp(r, pale.r, .82); g = lerp(g, pale.g, .82); l = lerp(l, pale.b, .82); } col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = l; }
+   geo.attributes.color.needsUpdate = true;
+   trees.forEach((o, i) => { put(leaf, i, o, o.s * lerp(has(a, o), has(b, o), t)); put(cone, i, o, o.s * lerp(cold(a, o), cold(b, o), t)); }); homes.forEach((o, i) => put(home, i, o, o.s * lerp(live(a, o), live(b, o), t))); leaf.instanceMatrix.needsUpdate = cone.instanceMatrix.needsUpdate = home.instanceMatrix.needsUpdate = true;
+   for (const { s, g } of built) { const on = lerp(s.eras[a], s.eras[b], t), i = clamp(kmToI(s.km), 1, NP - 2), p = along(path, i), q = along(mid, i + 1), o = along(mid, i - 1); g.visible = on > .02; g.position.set(p.x, p.y - .15, p.z); g.scale.set(1, Math.max(.02, on), 1); g.rotation.y = Math.atan2(q.x - o.x, q.z - o.z); }
+   water(); };
+  // camera
+  const orb = { yaw: C.yaw ?? -.42, pitch: .74, zoom: 1 }, look = { yaw: 0, pitch: 0 }, eye = new T.Vector3(), aim = new T.Vector3(), wantE = new T.Vector3(), wantA = new T.Vector3(); let fresh = true;
+  const cameraTo = dt => { const i = kmToI(S.km), p = along(path, i), m = along(mid, i), ahead = along(mid, i + NP * .85 / KM), back = along(mid, i - NP * .85 / KM); let dx = ahead.x - back.x, dz = ahead.z - back.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+   boat.position.set(p.x, p.y + .08, p.z); const n = along(path, i + .6), o = along(path, i - .6); hull.rotation.y = Math.atan2(n.x - o.x, n.z - o.z); far.visible = S.view === 'over';
+   const sw = $('stage').clientWidth, sh = $('stage').clientHeight, clear = sh - ($('cap').hidden ? 0 : $('cap').offsetHeight + 16), lift = S.view === 'over' ? (sh - clear - 60) / 2 : 0;
+   if (Math.abs(lift - shift) > .5) { shift += (lift - shift) * (still ? 1 : 1 - Math.exp(-dt * 4)); cam.setViewOffset(sw, sh, 0, shift, sw, sh); }
+   if (S.view === 'over') { const d = 1.12 * Math.max(H * sh / Math.max(120, clear - 60), W * 1.02 / cam.aspect) * orb.zoom, cx = W / 2, cz = H / 2; wantA.set(cx, 4, cz); wantE.set(cx + Math.sin(orb.yaw) * Math.cos(orb.pitch) * d, Math.sin(orb.pitch) * d, cz + Math.cos(orb.yaw) * Math.cos(orb.pitch) * d); scene.fog.near = d * 1.3; scene.fog.far = d * 3; }
+   else { const bank = S.view === 'bank', d = (bank ? 5.2 : 15) * orb.zoom ** .7, up = (bank ? 1.7 : 7.5) * orb.zoom ** .7 + look.pitch * d, c = Math.cos(look.yaw), s = Math.sin(look.yaw), vx = dx * c - dz * s, vz = dx * s + dz * c, f = bank ? p : m;
+    wantE.set(f.x - vx * d, 0, f.z - vz * d); wantE.y = Math.max(p.y + up, Y(hAt(clamp(wantE.x / U, 0, WK), clamp(wantE.z / U, 0, HK))) + (bank ? 1 : 2.5)); wantA.set(p.x + vx * d * .7, p.y + (bank ? .7 : 0), p.z + vz * d * .7); scene.fog.near = bank ? 18 : 40; scene.fog.far = bank ? 150 : 230; }
+   const k = fresh || still ? 1 : 1 - Math.exp(-dt * (S.view === 'over' ? 4 : 3)); fresh = false; eye.lerp(wantE, k); aim.lerp(wantA, k); cam.position.copy(eye); cam.lookAt(aim); };
+  const size = () => { const r = $('stage').getBoundingClientRect(); if (!r.width) return; gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); fresh = true; }; const roStage = new ResizeObserver(size); roStage.observe($('stage'));
+  const theme = () => { const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || (getComputedStyle(document.documentElement).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); scene.fog.color.set(dark ? '#4b6a70' : '#e6f1ec'); hemi.intensity = dark ? .95 : 1.5; sun.intensity = dark ? 1.7 : 2.4; };
+  theme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); const moTheme = new MutationObserver(theme); moTheme.observe(document.documentElement, { attributes: true });
+  // drag to turn, pinch or wheel to zoom
+  const pts = new Map(); let gap = 0; const cv = $('cv');
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch {} gap = 0; });
+  cv.addEventListener('pointermove', e => { const o = pts.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+   if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) orb.zoom = clamp(orb.zoom * gap / g, .3, 1.6); gap = g; }
+   else if (S.view === 'over') { orb.yaw -= dx * .006; orb.pitch = clamp(orb.pitch + dy * .005, .16, 1.45); } else { look.yaw += dx * .006; look.pitch = clamp(look.pitch + dy * .004, -.2, 1.1); } });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { pts.delete(e.pointerId); gap = 0; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); orb.zoom = clamp(orb.zoom * Math.exp(e.deltaY * .001), .3, 1.6); }, { passive: false });
+  const v = new T.Vector3(), stops = C.stations.map(s => kmToI(s.km));
+  let shift = 0;
+  const pins = () => { const w = $('stage').clientWidth, h = $('stage').clientHeight, used = [], here = stopNow(), order = C.stations.map((_, i) => i).sort((a, b) => (b === here) - (a === here) || a - b), over = S.view === 'over', top = w <= 860 ? 150 : 100, low = h - ($('cap').hidden ? 0 : $('cap').offsetHeight + 16);
+   for (const i of order) { const b = pinEls[i], p = along(path, stops[i]); v.set(p.x, p.y + (over ? 1.5 : 2.4), p.z); const d = v.distanceTo(cam.position); v.project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; let ok = v.z < 1 && x > 14 && x < w - 24 && y > (over ? 60 : 110) && y < low - 20 && (over || (d < 70 && d > 5));
+    const text = b.querySelector('span'), wide = over && w < 560 ? i === here : true; text.hidden = !wide; const bw = wide ? b.offsetWidth || 150 : 30; if (wide && x - 13 + bw > w - 4) { text.hidden = true; } const box = [x - 13, y - 14, text.hidden ? x + 15 : x - 13 + bw, y + 14]; if (ok && used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1])) { text.hidden = true; box[2] = x + 15; ok = !used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1]); }
+    b.style.visibility = ok ? 'visible' : 'hidden'; b.classList.toggle('on', i === here); if (ok) { used.push(box); b.style.transform = `translate(${x - 13}px,${y - 22}px)`; } }
+   for (const { p, el } of places) { v.set(p.x * U, Y(hAt(p.x, p.y)) + .5, p.y * U); const d = v.distanceTo(cam.position); v.project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, bw = el.offsetWidth || 60, box = [x - bw / 2, y - 10, x + bw / 2, y + 10], ok = v.z < 1 && box[0] > 4 && box[2] < w - 4 && y > top && y < low - 12 && (over || d < 90) && !used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1]); el.style.visibility = ok ? 'visible' : 'hidden'; if (ok) { used.push(box); el.style.transform = `translate(${box[0]}px,${y - 10}px)`; } } };
+  return { era, water, reset: () => { look.yaw = look.pitch = 0; orb.zoom = 1; }, frame: (dt, ms) => { if (!still) tex.offset.y = (tex.offset.y + dt * (S.flow === 'flood' ? .5 : S.flow === 'low' ? .08 : .22)) % 1; cameraTo(dt); gl.render(scene, cam); pins(); } };
+ })();
+ else $('note').textContent = 'This device cannot show the 3D view. The sliders and notes still work.';
+
+ // ---------- words and controls ----------
+ const st = C.stations, stopNow = () => { let k = 0; st.forEach((s, i) => { if (Math.abs(S.km - s.km) < Math.abs(S.km - st[k].km)) k = i; }); return k; }, before = () => st.filter(s => s.km < S.km - .2).at(-1), after = () => st.find(s => s.km > S.km + .2), eraNow = () => clamp(Math.round(S.t), 0, NE - 1);
+ const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+ const pinEls = st.map((s, i) => { const b = document.createElement('button'), n = document.createElement('i'), t = document.createElement('span'); n.textContent = i + 1; t.textContent = s.name; b.append(n, t); b.setAttribute('aria-label', `Stop ${i + 1}, ${s.name}`); b.onclick = () => { goTo(s.km); if (S.view === 'over') setView('fly'); }; $('pins').append(b); return b; });
+ const places = (C.places ?? []).map(p => { const el = document.createElement('em'); el.textContent = p.name; if (p.water) el.className = 'wet'; $('pins').append(el); return { p, el }; });
+ set('name', C.name); $('pins').hidden = !gl; if (gl) set('note', [C.note, C.credit].filter(Boolean).join('. ')); $('cap').hidden = false; $('time').max = NE - 1;
+ const ticks = C.eras.map((e, i) => { const b = document.createElement('button'); b.textContent = e.short; b.style.left = `calc(12px + (100% - 24px) * ${i / (NE - 1)})`; b.onclick = () => { stopPlay(); slideTo(i); }; $('ticks').append(b); return b; });
+ const barEls = keys.map((k, i) => { const r = document.createElement('div'), n = document.createElement('span'), t = document.createElement('div'), f = document.createElement('i'), v = document.createElement('b'); r.className = 'bar'; n.textContent = C.classes[k].name; f.style.background = cols[i]; t.append(f); r.append(n, t, v); $('bars').append(r); return { r, f, v }; });
+ set('fine', `Heights are drawn ${EX} times taller than true scale, with contour lines every ${C.terrain.contourText ?? C.terrain.contourM + ' m'}. The creek is drawn wider than life, and trees and buildings are symbols. The red line is the watershed divide. Era stops are not evenly spaced in time.` + (C.sample ? ' All places, numbers and events here are invented to show how the tour works.' : '') + (C.fine ? ' ' + C.fine : '') + (RM ? ' River miles count up from the mouth and are matched to published stations.' : '') + (C.credit ? ' ' + C.credit + '.' : ''));
+ const words = () => { const k = stopNow(), s = st[k], e = eraNow(), E = C.eras[e], near = Math.abs(S.km - s.km) < .4;
+  set('dA', S.km < st[0].km - .15 ? 'Source' : near ? s.name : `Near ${s.name.replace(/^Where /, 'where ')}`); set('dB', where(S.km)); set('tA', E.label); set('tB', E.evidence);
+  set('capA', `${s.name}, ${E.label.replace(/^About/, 'about').replace(/^Today/, 'today')}`); set('capB', s.eras[e]);
+  set('pMeta', `Stop ${k + 1} of ${st.length}${RM ? `, river mile ${rmAt(s.km).toFixed(1)}` : ''}, ${mi(s.km)} (${s.km.toFixed(1)} km) from the source`); set('pName', s.name); set('pEra', `${E.label}: ${E.title}. ${E.evidence}.`); set('pNow', s.eras[e]); set('pWater', s.water); set('pLife', s.life); set('pPeople', s.people); set('pLook', s.look);
+  $('prev').disabled = !before(); $('next').disabled = !after();
+  const [a, b, t] = eraMix(), bin = clamp(Math.round(S.km * 10), 0, bins - 1), n = keys.map((_, i) => lerp(tally[a][i][bin], tally[b][i][bin], t)), sum = n.reduce((x, y) => x + y, 0), km2 = sum * cellKm2;
+  set('uArea', sum ? `${(km2 * .386102).toFixed(km2 < 25 ? 1 : 0)} sq mi (${km2.toFixed(km2 < 10 ? 1 : 0)} km²) of land drains to this point. The whole creek is ${mi(lerp(eraLen[a], eraLen[b], t))} long${oneCourse ? '' : ' in this era'}.` : 'Almost no land drains to this point yet.');
+  const pct = n.map(v => sum ? v / sum * 100 : 0); barEls.forEach((B, i) => { B.r.style.order = i; B.r.hidden = pct[i] < .5; B.r.style.display = pct[i] < .5 ? 'none' : ''; B.f.style.width = pct[i] + '%'; const p = Math.round(pct[i]) + '%'; if (B.v.textContent !== p) B.v.textContent = p; });
+  $('dist').value = S.km / KM * 1000; $('dist').setAttribute('aria-valuetext', `${where(S.km)}, ${s.name}`); $('time').value = S.t; $('time').setAttribute('aria-valuetext', E.label); ticks.forEach((b, i) => b.setAttribute('aria-pressed', i === e)); };
+ const profile = () => { const w = $('prof').clientWidth, h = 58; if (!w) return; const zs = ref.map(p => hAt(...p)), lo = Math.min(...zs), hi = Math.max(...zs), X = km => 9 + km / KM * (w - 18), V = z => 50 - (z - lo) / (hi - lo) * 40, d = zs.map((z, i) => `${X(refKm[i]).toFixed(1)} ${V(z).toFixed(1)}`).join('L');
+  $('prof').setAttribute('viewBox', `0 0 ${w} ${h}`); $('prof').innerHTML = `<path d="M9 58L${d}L${w - 9} 58z" fill="#ffffff30"/><path d="M${d}" fill="none" stroke="#fff" stroke-width="2.5"/>` + st.map(s => `<circle cx="${X(s.km).toFixed(1)}" cy="${V(zs[Math.round(kmToI(s.km))]).toFixed(1)}" r="5" fill="#0f5880" stroke="#fff" stroke-width="2"/>`).join(''); };
+ const roProf = new ResizeObserver(profile); roProf.observe($('prof'));
+ let slide = null, travel = null, lastT = -1;
+ const icons = () => { $('playD').innerHTML = S.playD ? PAUSE : PLAY; $('playT').innerHTML = S.playT ? PAUSE : PLAY; $('playD').setAttribute('aria-label', S.playD ? 'Pause travel' : 'Travel downstream'); $('playT').setAttribute('aria-label', S.playT ? 'Pause time' : 'Play through time'); };
+ const stopPlay = () => { S.playD = S.playT = false; slide = travel = null; icons(); };
+ const slideTo = t => { if (still) { S.t = t; slide = null; } else slide = t; }, goTo = km => { stopPlay(); if (still) S.km = km; else travel = km; };
+ const press = (box, key, v) => { for (const b of $(box).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[key] === v); };
+ const setView = v => { S.view = v; press('views', 'v', v); R3?.reset(); };
+ $('views').onclick = e => { const v = e.target.dataset.v; if (v) setView(v); };
+ $('flow').onclick = e => { const v = e.target.dataset.f; if (v) { S.flow = v; press('flow', 'f', v); R3?.water(); } };
+ $('dist').oninput = e => { stopPlay(); S.km = e.target.value / 1000 * KM; };
+ $('time').oninput = e => { stopPlay(); S.t = +e.target.value; }; $('time').onchange = () => slideTo(Math.round(S.t));
+ $('time').onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); const from = slide ?? Math.round(S.t); stopPlay(); slideTo(clamp(from + d, 0, NE - 1)); } };
+ $('prev').onclick = () => { const s = before(); if (s) goTo(s.km); if (S.view === 'over') setView('fly'); }; $('next').onclick = () => { const s = after(); if (s) goTo(s.km); if (S.view === 'over') setView('fly'); };
+ $('playD').onclick = () => { const on = !S.playD; stopPlay(); S.playD = on; if (on) { if (S.km > KM - .2) S.km = 0; if (S.view === 'over') setView('fly'); S.dwell = 0; } icons(); };
+ $('playT').onclick = () => { const on = !S.playT; stopPlay(); S.playT = on; if (on) { if (S.t > NE - 1.05) S.t = 0; S.dwell = 0; } icons(); };
+ const tick = dt => {
+  if (S.dwell > 0) S.dwell -= dt;
+  else if (S.playD) { const was = S.km; S.km = Math.min(KM, S.km + dt * KM / Math.max(100, KM * 3)); const hit = st.find(s => s.km > was && s.km <= S.km); if (hit) { S.km = hit.km; S.dwell = 4; } if (S.km >= KM) stopPlay(); }
+  else if (S.playT) { const was = S.t; S.t = Math.min(NE - 1, S.t + dt / 2.2); if (Math.floor(S.t) > Math.floor(was)) { S.t = Math.floor(S.t); S.dwell = 3; } if (S.t >= NE - 1) stopPlay(); }
+  if (slide !== null) { const d = slide - S.t; S.t = Math.abs(d) < .015 ? slide : S.t + Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(.8, Math.abs(d) * 2.5)); if (S.t === slide) slide = null; }
+  if (travel !== null) { const d = travel - S.km; S.km = Math.abs(d) < .02 ? travel : S.km + Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(.8, Math.abs(d) * 1.8)); if (S.km === travel) travel = null; }
+  if (S.t !== lastT) { lastT = S.t; buildPath(); R3?.era(); } words(); };
+ const step = (dt, ms) => { tick(dt); R3?.frame(dt, ms); };
+ window.claude?.hot?.snapshot?.(() => ({ km: S.km, t: S.t, view: S.view }));
+ setView(S.view); let last = performance.now(); const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt, now); if (!window.__hold) requestAnimationFrame(loop); }; window.__tour = { S, step, setView }; requestAnimationFrame(loop);
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(d => start(d ?? {})) : start(window.claude?.hot?.data ?? {});
+}
+</script></body></html>
