@@ -1,0 +1,13 @@
+{
+ "name": "Fish Creek",
+ "huc10": "0410000304",
+ "basin": { "bounds": [664000, 4587000, 698000, 4622000] },
+ "stretch": {
+  "note": "River mile 2.4 to the mouth at Edgerton, with surroundings",
+  "bounds": [684600, 4591400, 689400, 4595000],
+  "pointcloud": "OH_Statewide_Phase1_1_2019"
+ },
+ "root": { "note": "Quadtree root: west edge, north edge, size in metres. Level n tiles are size / 2^n wide with 128 cells.", "west": 664520, "north": 4620272, "size": 32768 },
+ "detail": { "note": "Area with 1 m terrain. Edges must fall on 1,024 m tile lines.", "bounds": [685000, 4591600, 689096, 4594672] },
+ "origin": { "note": "Scene origin. Height 0 in the scene is this elevation.", "east": 687000, "north": 4593200, "height": 248 }
+}

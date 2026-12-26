@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fish Creek through time</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A 3D model of Fish Creek near Edgerton, Ohio, built from lidar and public map data.">
+<meta name="theme-color" content="#12241f">
+</head>
+<body>
+<main id="app">
+ <canvas id="cv" tabindex="0" role="application" aria-label="3D view of Fish Creek. Drag to look around. In free flight, use W, A, S and D to move, E to rise and Q to sink."></canvas>
+ <header id="head"><h1>Fish Creek</h1><p id="sub">River mile 2.4 to Edgerton, present day</p></header>
+ <p id="ex" class="tag" aria-live="polite"></p>
+ <div id="stick" hidden aria-hidden="true"><i></i></div>
+ <div id="load" role="status"><b id="loadA">Loading the land</b><span><i id="bar"></i></span></div>
+ <section id="deck" aria-label="Travel controls">
+  <div id="track">
+   <button id="play" aria-label="Travel downstream"></button>
+   <div><div id="read"><b id="mile"></b><span id="near"></span></div><div id="prof"><svg aria-hidden="true"></svg><input id="reach" type="range" min="0" max="1000" value="0" aria-label="Place along the creek"></div></div>
+  </div>
+  <div id="row">
+   <div class="seg" id="modes" role="group" aria-label="Way to travel"><button data-v="canoe">Canoe</button><button data-v="bird">Bird</button><button data-v="free">Free</button></div>
+   <button id="more" aria-expanded="false" aria-controls="sheet">Settings</button>
+  </div>
+ </section>
+ <section id="sheet" hidden aria-label="Settings">
+  <div class="top"><h2>Settings</h2><button id="shut">Close</button></div>
+  <label><span>Time of day</span><output id="hourO"></output><input id="hour" type="range" min="4.5" max="22" step="0.05"></label>
+  <label><span>Day of the year</span><output id="dayO"></output><input id="day" type="range" min="1" max="365" step="1"></label>
+  <label><span>Height exaggeration</span><output id="exO"></output><input id="exI" type="range" min="1" max="10" step="0.5" value="1"></label>
+  <label><span>Travel speed</span><output id="spO"></output><input id="speed" type="range" min="0" max="4" step="1" value="1"></label>
+  <div class="field"><span id="ql">Picture quality</span><div class="seg" id="qual" role="group" aria-labelledby="ql"><button data-v="auto">Auto</button><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button><button data-v="3">Ultra</button></div><small id="stat"></small></div>
+  <div class="field"><button id="bench" class="wide">Measure frame rate</button><small id="benchO">Takes about 20 seconds and flies a fixed route.</small></div>
+  <details><summary>What is mapped and what is not</summary><div id="about"></div></details>
+  <p class="fine">Created by Spencer Ferrier</p>
+ </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.venv/
+node_modules/
+web/dist/
+gis/raw/
+gis/work/
+__pycache__/
