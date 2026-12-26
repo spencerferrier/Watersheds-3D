@@ -51,7 +51,7 @@ export const LEAFLIGHT = THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
 
 export interface Quality { name: string; ratio: number; msaa: number; shadow: number; grass: number; near: number; mid: number; ssr: number; fine: number; packs: number; frames: number; woods: number }
 export const LEVELS: Quality[] = [
-  { name: 'Low', ratio: .75, msaa: 0, shadow: 1024, grass: .3, near: 16, mid: 70, ssr: 0, fine: 2, packs: 5, frames: 1, woods: 1300 },
+  { name: 'Low', ratio: .75, msaa: 0, shadow: 1024, grass: .3, near: 16, mid: 105, ssr: 0, fine: 2, packs: 5, frames: 1, woods: 1300 },
   { name: 'Medium', ratio: 1, msaa: 2, shadow: 1024, grass: .55, near: 26, mid: 105, ssr: 12, fine: 2, packs: 7, frames: 1, woods: 1700 },
   { name: 'High', ratio: 1.5, msaa: 4, shadow: 2048, grass: 1, near: 38, mid: 150, ssr: 22, fine: 1, packs: 10, frames: 3, woods: 2400 },
   { name: 'Ultra', ratio: 2, msaa: 4, shadow: 4096, grass: 1.5, near: 55, mid: 210, ssr: 36, fine: 1, packs: 14, frames: 3, woods: 3200 },

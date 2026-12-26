@@ -23,6 +23,7 @@ Checks, with the preview running (they need Playwright):
 
     node test/controls.cjs    # controls, eras, compare, text rules, phone layout, camera clearance along the whole creek
     node test/cost.cjs        # work per frame at each quality level
+    node test/steady.cjs      # plants and trees keep their shape while the viewer moves, at each quality level
 
 Frame rate depends on the device. In the app, open Settings and tap **Measure frame rate**.
 
