@@ -28,13 +28,13 @@ else if(can>.5){ if(wd>-1.6&&r<.55){ k=1.; s=.55*uGreen+.12; w=1.1; } else if(r<
 else if(wet>.62&&pv<30.){ k=r<.13+.4*smoothstep(.5,.75,patchy)?2.:1.; s=k>1.5?1.9:.95; s*=.55+.45*uGreen; w=k>1.5?.7:1.05; }
 else if(pv>40.){ k=0.; s=.085+.05*uGreen; w=3.2; }
 else if(wd>-3.&&r<.7){ k=1.; s=.8*(.5+.5*uGreen); }
-else { k=r<.07*uGreen*smoothstep(.35,.6,patchy+.05)?6.:(r<.16?7.:0.); s=k>5.5&&k<6.5?1.15:(.38+.5*patchy)*(.55+.45*uGreen); w=k<.5?1.35:1.; }
+else { k=r<.03*uGreen*smoothstep(.4,.7,patchy+.05)?6.:(r<.16?7.:0.); s=k>5.5&&k<6.5?.85:(.38+.5*patchy)*(.55+.45*uGreen); w=k<.5?1.35:1.; }
 s*=.72+.56*r2; float dd=distance(p,uCam.xz); s*=1.-smoothstep(uR.y*.74,uR.y,dd); s*=smoothstep(uR.x*.86-.01,uR.x,dd); if(far>.5) w*=1.5; 
 vec2 hp=p-uPO-.5; ivec2 hi=ivec2(floor(hp)); vec2 hf=fract(hp); float gh=mix(mix(ph(hi),ph(hi+ivec2(1,0)),hf.x),mix(ph(hi+ivec2(0,1)),ph(hi+ivec2(1,1)),hf.x),hf.y)-${H0.toFixed(1)};
 float an=r*6.28318; if(k>2.5&&k<4.5) an*=.12; float ca=cos(an), sa=sin(an); vec3 lp=vec3(position.x*w*s,position.y*s,position.z*w*s); lp.xz=mat2(ca,sa,-sa,ca)*lp.xz; float wind=(sin(uTime*1.6+p.x*.35+p.y*.21)+.5*sin(uTime*3.7+p.x*1.3))*.055*position.y*position.y*s; float push=(1.-smoothstep(.2,1.3,dd))*position.y; vec3 transformed=vec3(p.x+lp.x+wind,gh*uEx+lp.y-.03-push*s*.8,p.y+lp.z+wind*.5);
 if(k<0.||s<.02) transformed=vec3(0.,-9999.,0.); vP=vec3(uv,k); vI=vec4(r2,position.y,can,smoothstep(.2,.9,dd));`);
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform highp sampler2DArray uPl; varying vec3 vP; varying vec4 vI;\nvoid main() {').replace('#include <map_fragment>', /* glsl */`vec4 t=texture(uPl,vP); vec2 du=fwidth(vP.xy)*256.; float al=t.a*(1.+max(0.,.5*log2(dot(du,du)*.5))*.42); al=clamp((al-.4)/max(fwidth(al),.0001)+.5,0.,1.); if(al<uCut) discard;
-vec3 c=t.rgb; float y=dot(c,vec3(.3,.6,.1)); c=mix(vec3(y),c,.72)*vec3(1.42,1.02,.60); float dead=vP.z<2.5||vP.z>5.5&&vP.z<6.5?1.-uGreen:(vP.z>2.5&&vP.z<4.5?uRipe*.95:0.); c=mix(c,vec3(.62,.46,.25)*(y*3.2+.06),dead*step(vP.z,6.5)); if(vP.z<.5) c*=mix(vec3(1.),vec3(1.04,1.12,.75),uFresh); c*=(.78+.44*vI.x)*mix(.42,1.05,smoothstep(0.,.7,vI.y)); c=mix(c,vec3(.8,.84,.9),uSnow*.55); diffuseColor=vec4(c,al);`)
+vec3 c=t.rgb; if(vP.z>5.5&&vP.z<6.5) c*=.72; float y=dot(c,vec3(.3,.6,.1)); c=mix(vec3(y),c,.72)*vec3(1.42,1.02,.60); float dead=vP.z<2.5||vP.z>5.5&&vP.z<6.5?1.-uGreen:(vP.z>2.5&&vP.z<4.5?uRipe*.95:0.); c=mix(c,vec3(.62,.46,.25)*(y*3.2+.06),dead*step(vP.z,6.5)); if(vP.z<.5) c*=mix(vec3(1.),vec3(1.04,1.12,.75),uFresh); c*=(.78+.44*vI.x)*mix(.42,1.05,smoothstep(0.,.7,vI.y)); c=mix(c,vec3(.8,.84,.9),uSnow*.55); diffuseColor=vec4(c,al);`)
         .replace('#include <normal_fragment_begin>', 'float faceDirection=1.; vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <lights_lambert_pars_fragment>', LEAFLIGHT).replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,al);');
     });
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; this.group.add(o); this.rings.push({ g, o, n: c.length });

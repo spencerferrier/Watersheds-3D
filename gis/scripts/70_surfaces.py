@@ -155,13 +155,18 @@ sg = felzenszwalb(nd.gaussian_filter(img[::2, ::2].astype('f4') / 255, (1, 1, 0)
 frac = np.bincount(sg.ravel(), cropf.ravel()) / np.maximum(np.bincount(sg.ravel()), 1); crop = np.where(np.bincount(sg.ravel())[sg] > 1200, frac[sg] > .52, cropf > .5)
 can = nd.gaussian_filter((chm > 2.6).astype('f4'), 1.6); near_house = nd.distance_transform_edt(~bmask) < 9
 crop &= (nd.uniform_filter((chm > 1.5).astype('f4'), 5) < .12) & ~water & (road_d > road_h + 3.2) & ~near_house & (wetd > 5); crop = nd.binary_opening(crop, iterations=3); crop = nd.binary_closing(crop, iterations=2)
-lab, n = nd.label(crop); sz = np.bincount(lab.ravel()); row = np.zeros((H, W), 'u1'); kind = np.zeros((H, W), 'u1'); green = (img[..., 1].astype('f4') - img[..., 0]); nf = 0
+lab, n = nd.label(crop); sz = np.bincount(lab.ravel()); row = np.zeros((H, W), 'u1'); kind = np.zeros((H, W), 'u1'); green = (img[..., 1].astype('f4') - img[..., 0]); nf = named = 0; q_ = rasterio.open(RAW / 'cdl_stretch.tif').read(1); cdl = np.repeat(np.repeat(q_, 5, 0), 5, 1)[:H, :W]
 for k, sl in enumerate(nd.find_objects(lab), 1):
     m = lab[sl] == k
     if sz[k] < 2500: crop[sl][m] = False; continue
-    nf += 1; hh, ww = m.shape; g = np.median(green[sl][m]); row[sl][m] = 1 if ww > hh * 1.15 else 0; kind[sl][m] = 3 if g > 26 else (1 if rng.random() < .52 else 2)
-print('fields', nf, 'crop share', crop.mean().round(3), 'canopy share', (can > .5).mean().round(3))
-wet = np.clip(np.where(np.isin(nl, (90, 95)), .75, 0) + np.clip(1.1 - hand / 1.3, 0, 1) * (wetd < 180), 0, 1); wet = nd.gaussian_filter(np.where(crop, 0, wet).astype('f4'), 6)
+    nf += 1; hh, ww = m.shape; g = np.median(green[sl][m]); row[sl][m] = 1 if ww > hh * 1.15 else 0; v = np.bincount(cdl[sl][m], minlength=256); v[[0, 176]] //= 3; top_ = int(v.argmax()); kind[sl][m] = 1 if top_ == 1 else 2 if top_ in (5, 26) else 3 if top_ else (3 if g > 26 else 2); named += top_ in (1, 5, 24, 26, 36, 37)
+print('fields', nf, 'with a crop from the USDA map', named, 'crop share', crop.mean().round(3), 'canopy share', (can > .5).mean().round(3))
+polys = lambda n, keep: [(shape(f['geometry']), v) for f in json.loads((RAW / n).read_text())['features'] if (v := keep(f['properties'])) is not None]
+nwt = lambda p: next((v for k, v in p.items() if k.split('.')[-1].upper() == 'WETLAND_TYPE'), '')
+ras = lambda q: rasterize(q, (H, W), transform=T, dtype='float32') if q else np.zeros((H, W), 'f4')
+nwi = ras(polys('nwi_stretch.geojson', lambda p: .8 if 'Forested' in nwt(p) else 1. if 'Emergent' in nwt(p) else None)); hyd = ras(polys('ssurgo_stretch.geojson', lambda p: float(p.get('hydclprs') or 0) / 100))
+print('mapped wetland share', (nwi > 0).mean().round(3), 'hydric soil share', (hyd > .5).mean().round(3))
+wet = np.clip(np.maximum(nwi, np.where(np.isin(nl, (90, 95)), .35 + .4 * hyd, 0)) + np.clip(1.1 - hand / 1.3, 0, 1) * (wetd < 180), 0, 1); wet = nd.gaussian_filter(np.where(crop, 0, wet).astype('f4'), 6)
 pave = nd.gaussian_filter((np.isin(nl, (23, 24)) & (img.min(2) > 120) & ~crop & (chm < 1)).astype('f4'), 1.)
 np.savez_compressed(WORK / 'surfaces.npz', zb=zb, level=w_wide.astype('f4'), water=water, creek=creek, river=river, ponds=ponds, rif=rif, inn=inn.astype('f4'), wetd=wetd.astype('f4'), road_d=road_d, road_h=road_h, road_s=road_s, road_main=road_main, can=can.astype('f4'), crop=crop, row=row, kind=kind, wet=wet.astype('f4'), pave=pave.astype('f4'), bmask=bmask)
 (WORK / 'creek.json').write_text(json.dumps(dict(x=X.round(2).tolist(), y=Y.round(2).tolist(), ws=ws.round(3).tolist(), rm=(togo / 1609.344).round(4).tolist(), riffle=riffle.round(3).tolist())))

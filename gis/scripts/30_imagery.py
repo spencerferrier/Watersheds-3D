@@ -16,4 +16,4 @@ with ThreadPoolExecutor(4) as ex:
         s = img[r * N:(r + 1) * N, c * N:(c + 1) * N]; s[:] = a[:s.shape[0], :s.shape[1]]
 with rasterio.open(RAW / 'imagery_stretch.tif', 'w', driver='GTiff', width=W, height=H, count=3, dtype='uint8', crs=CRS, transform=from_origin(x0, y1, 1, 1), compress='deflate', tiled=True) as o: o.write(img.transpose(2, 0, 1))
 print('  imagery', img.shape, img.mean((0, 1)))
-record('imagery', title='USGS Imagery Only (National Map), mostly USDA NAIP', source=SVC, date='NAIP 2017 to 2021 for the lower 48 states, service refreshed June 2024', resolution='about 1.8 m as served, resampled to 1 m', license='Public domain (USDA and USGS)')
+record('imagery', title='USGS Imagery Only, mostly USDA NAIP, for the wider view', source=SVC, date='NAIP 2017 to 2021 for the lower 48 states, service refreshed June 2024', resolution='about 1.8 m as served, resampled to 1 m', license='Public domain (USDA and USGS)')

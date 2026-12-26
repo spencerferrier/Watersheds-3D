@@ -7,6 +7,14 @@
   "source": "https://github.com/microsoft/GlobalMLBuildingFootprints",
   "title": "Microsoft Global ML Building Footprints"
  },
+ "crops": {
+  "date": "2025",
+  "license": "Public domain (U.S. Government)",
+  "resolution": "30 m",
+  "retrieved": "2026-12-26",
+  "source": "https://nassgeodata.gmu.edu/CropScapeService/wms_cdlall.cgi",
+  "title": "USDA NASS Cropland Data Layer"
+ },
  "elevation_10m": {
   "date": "current seamless edition",
   "license": "Public domain (U.S. Government)",
@@ -35,7 +43,19 @@
   "resolution": "about 1.8 m as served, resampled to 1 m",
   "retrieved": "2026-12-26",
   "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
-  "title": "USGS Imagery Only (National Map), mostly USDA NAIP"
+  "title": "USGS Imagery Only, mostly USDA NAIP, for the wider view"
+ },
+ "imagery_naip": {
+  "date": "2023-06-18",
+  "license": "Public domain (USDA)",
+  "photos": [
+   "m_4108434_ne_17_030_20230618",
+   "m_4108435_nw_17_030_20230618"
+  ],
+  "resolution": "photos at 0.3 m, used at 0.6 m",
+  "retrieved": "2026-12-26",
+  "source": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+  "title": "USDA NAIP aerial imagery, from the USGS NAIP Plus service"
  },
  "land_cover": {
   "date": "1993 and 2025",
@@ -61,6 +81,14 @@
   "source": "https://api.openstreetmap.org/api/0.6/map",
   "title": "OpenStreetMap"
  },
+ "soils": {
+  "date": "IN033 9/17/2026, IN151 8/28/2026, OH171 9/12/2026",
+  "license": "Public domain (U.S. Government)",
+  "resolution": "1:12,000 to 1:15,840",
+  "retrieved": "2026-12-26",
+  "source": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+  "title": "USDA SSURGO soil survey"
+ },
  "streamflow": {
   "date": "1970 to present, by site",
   "license": "Public domain (U.S. Government)",
@@ -84,5 +112,13 @@
   "retrieved": "2026-12-26",
   "source": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
   "title": "Watershed Boundary Dataset"
+ },
+ "wetlands": {
+  "date": "current service",
+  "license": "Public domain (U.S. Fish and Wildlife Service)",
+  "resolution": "1:24,000 or better",
+  "retrieved": "2026-12-26",
+  "source": "https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer/0",
+  "title": "National Wetlands Inventory"
  }
 }

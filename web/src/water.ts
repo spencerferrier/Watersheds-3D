@@ -9,6 +9,15 @@ function ripples(n = 256) {
   const d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { for (let k = 0; k < 3; k++) d[i * 4 + k] = 127.5 + f[i * 3 + k] / m * 127; d[i * 4 + 3] = 255; }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
+/** A thin line along the creek for views from above, where the trees hide the water. It keeps the same width on screen. */
+export function courseLine(S: Stretch) {
+  const c = S.creek, i0 = c.rm.findIndex(r => r <= 2.42), P: number[] = [], D: number[] = [], I: number[] = []; let k = 0;
+  for (let i = i0; i < c.cx.length; i += 3, k++) { const a = Math.max(0, i - 6), b = Math.min(c.cx.length - 1, i + 6); for (const s of [-1, 1]) { P.push(c.cx[i], c.h[i] - H0, -c.cn[i]); D.push(c.cx[b] - c.cx[a], -(c.cn[b] - c.cn[a]), s); } if (k) I.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2, k * 2 - 1, k * 2 + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I);
+  const own = { uRes: { value: new THREE.Vector2(1, 1) }, uOn: { value: 0 }, uPx: { value: 1.7 } }, m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...G, ...own } as any,
+    vertexShader: 'uniform float uEx, uPx; uniform vec2 uRes; attribute vec3 aD; varying float vS; void main(){ vec3 p=vec3(position.x,position.y*uEx,position.z); vec4 a=projectionMatrix*viewMatrix*vec4(p,1.), b=projectionMatrix*viewMatrix*vec4(p+vec3(aD.x,0.,aD.y),1.); vec2 d=(b.xy/b.w-a.xy/a.w)*uRes; d=normalize(d+1e-5); a.xy+=vec2(-d.y,d.x)*aD.z*uPx/uRes*2.*a.w; vS=aD.z; gl_Position=a.w>.5?a:vec4(2.,2.,2.,1.); }',
+    fragmentShader: 'uniform float uOn; varying float vS; void main(){ gl_FragColor=vec4(.20,.55,.78,(1.-smoothstep(.55,1.,abs(vS)))*uOn*.8); }' }), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; return { mesh: o, own };
+}
 export class Water {
   mesh!: THREE.Mesh; readonly own = { uScene: { value: null as THREE.Texture | null }, uDepth: { value: null as THREE.Texture | null }, uRip: { value: ripples() }, uRes: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() }, uInvP: { value: new THREE.Matrix4() }, uSteps: { value: 24 }, uBoat: { value: new THREE.Vector4(0, 0, 0, 0) } };
   async init(S: Stretch) {
