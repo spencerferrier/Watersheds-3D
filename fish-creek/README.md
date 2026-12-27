@@ -74,7 +74,7 @@ The stops, eras and river miles come from `reference/case-fish-creek.json`, unch
 
 ## Known limits
 
-- The creek follows today's course, on today's ground, in every era.
+- The creek follows today's course, on today's ground, in every era. Lakes keep today's shapes too, except Hamilton Lake in the ice age and 1820. It was raised by a dam in 1837, so those eras use its shape on the survey plats of 1831 (`reference/hamilton-lake-1831.geojson`). The surveyors sketched most of the shore, so the shape is approximate, and the plants on the low ground around it are estimated. Ball Lake was lowered about four feet by a ditch in 1890 (1955 county history). The maps of 1831 and 1880 draw it at about 95 and 92 acres, against 89 today, so its shape is left as it is.
 - The roads and buildings shown in 1993 and 2075 are today's. Farmsteads in 1880 are typical, not mapped.
 - Aerial imagery is used only in Today.
 - Close-up data covers a strip about 250 m each side of the creek, wider at Edgerton. Land beyond it is drawn at 8 m and 32 m, with trees placed from land cover and no single buildings.

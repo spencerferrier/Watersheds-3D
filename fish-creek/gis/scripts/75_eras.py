@@ -37,7 +37,7 @@ def settle(s, e, keep=None):
     k = list(s); q = np.stack([s[c] for c in k]).astype('f4'); keep = W & ~big if keep is None else keep; want = np.array([np.mean(cov[e][drn] == c) for c in k]); want /= want.sum(); add = np.zeros(len(k), 'f4'); w = q[:, keep][:, ::3]
     for _ in range(60): have = np.bincount((w + add[:, None]).argmax(0), minlength=len(k)) / w.shape[1]; add += (want - have).astype('f4') * .5
     return np.array(k, 'u1')[(q + add[:, None, None]).argmax(0)]
-lab_, n_ = nd.label(lake); big = np.bincount(lab_.ravel())[lab_] * P * P > 30000; big &= lake                  # farm ponds are modern; lakes over about 7 acres are kept in every era
+lab_, n_ = nd.label(lake); big = np.bincount(lab_.ravel())[lab_] * P * P > 30000; big &= lake                  # farm ponds are modern; lakes over about 7 acres are kept in every era, but see Hamilton Lake below
 wetb = (hyd - .45) * .9 + nz * .10; ice = settle({8: score('Ice age', 8) + nz * .04, 2: score('Ice age', 2) + wetb * .5}, 'Ice age'); y1820 = settle({0: score('1820', 0) + nz * .03, 1: score('1820', 1) + wetb * .75, 2: score('1820', 2) + (very - .4) * .55 + wetb * .2}, '1820')
 # ---------- section grid, fitted to the mapped roads, one for each state ----------
 from pyproj import Transformer
@@ -68,8 +68,11 @@ def change(e):
     return out
 trend, repair = change('Trend'), change('Repair'); m = W & (dch < 26 + 9 * nz) & np.isin(repair, (3, 4)); repair[m] = np.where(hyd[m] > .4, 1, 0)
 out = dict(ice=ice, y1820=y1820, y1880=y1880, y1993=y93, today=today, trend=trend, repair=repair)
+# Hamilton Lake before the dam of 1837: the shape on the survey plats of 1831. Where the lake is larger today, the low shore is drawn as wet woods and marsh
+hl = json.loads((ROOT / 'reference/hamilton-lake-1831.geojson').read_text())['features']; h31 = burn([(shape(f['geometry']), 1) for f in hl]).astype(bool); hid = np.bincount(lab_[h31 & big]).argmax(); ham = nd.binary_closing(lab_ == hid, iterations=1); shore = ham & ~h31; before = nd.binary_closing(big & (lab_ != hid), iterations=1) | (ham & h31); print('Hamilton Lake, acres: today', round(ham.sum() * P * P / 4046.86), 'before the dam', round((ham & h31).sum() * P * P / 4046.86))
 for k, a in out.items():
-    if k not in ('y1993', 'today', 'trend', 'repair'): a[nd.binary_closing(big, iterations=1)] = 7
+    if k in ('ice', 'y1820'): a[shore] = np.where(nz[shore] > .35, 2, 1) if k == 'y1820' else 2; a[before] = 7
+    elif k == 'y1880': a[nd.binary_closing(big, iterations=1)] = 7
     a[river] = 7
 # ---------- crops and field tones: bits 0-1 kind, bit 2 row direction, bits 3-7 tone ----------
 cd = rasterio.open(RAW / 'cdl_basin.tif').read(1)[r10, c10]; kd = np.full(256, 2, 'u1'); kd[24] = 0; kd[1] = 1; kd[[36, 37, 176]] = 3; kind = kd[cd]; blank = (cd == 0) & (today == 4); f10 = nd.distance_transform_edt(cd == 0, return_distances=False, return_indices=True); kind[blank] = kd[cd[f10[0], f10[1]]][blank]; lab, n = nd.label(np.ones((N, N))); tone = np.zeros((N, N), 'u1'); row = np.zeros((N, N), 'u1')

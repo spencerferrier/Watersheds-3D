@@ -51,6 +51,16 @@ This page is for people who maintain the model. Its labels do not appear in the 
 **Decision.** The stop stays at river mile 8.3. Its text now names the gage as a separate place, with the dates 1998 to 2007.
 `gis/scripts/65_gage_miles.py` repeats the measurement.
 
+## Lakes that rose or fell
+
+**Fact.** Written accounts give two changes in the watershed. A mill dam raised Hamilton Lake about nine feet in 1837 (1955 county history; USGS Water-Supply Paper 1363), and a ditch lowered Ball Lake about four feet in 1890 (1955 county history).
+
+**Fact.** The survey plats of 1831 draw Hamilton Lake at about 575 acres. It covers about 835 today.
+
+**Inference.** The ice age and 1820 views use the 1831 outline. The surveyors measured where their lines crossed the shore and sketched the rest, so the shape is approximate, and the plants on the ground around it are estimated.
+
+**Open.** The 1955 history says the dam joined three lakes into one, but the 1831 plats draw a single lake.
+
 ## Still open
 
 - **Length of the creek.** The mapped channel is 37.7 miles long, and the published table ends at 36.5. The app uses the published miles.
